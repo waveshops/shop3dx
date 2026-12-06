@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D model gallery</title>
+<!-- Item list comes from gallery.json; rebuild it with: python3 tools/build_gallery.py -->
+<style>
+body{margin:0;font:15px/1.35 -apple-system,system-ui,sans-serif;background:#f3f1ec;color:#222}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2}
+header{padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 4px calc(16px + env(safe-area-inset-left))}
+h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#666;font-size:13px}
+h2{margin:22px 16px 8px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;padding:0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px #0002}
+.view{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#fff,#e4dfd4);background-repeat:no-repeat}
+.lbl{padding:8px 10px 10px;font-size:13px}.n{font-weight:700;font-size:15px;margin-right:4px}
+.q{display:inline-block;margin-top:5px;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600}
+.q.d{background:#d6f0d8;color:#17602a}.q.m{background:#fbeec8;color:#7a5600}.q.s{background:#f4d9d6;color:#8a2a1e}
+.st{display:block;color:#777;font-size:11px;margin-top:3px}
+footer{padding:24px 16px calc(24px + env(safe-area-inset-bottom));color:#777;font-size:12px}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<header><h1>3D model gallery</h1><p id="sum">Loading…</p></header>
+<div id="list"></div>
+<footer>Quality: <b>Detailed</b> = imported model with 20k+ triangles, or 5k+ with 1K textures · <b>Medium</b> = 3k+ triangles · <b>Simple</b> = basic shapes. Shapes built in code are at most Medium. Tap a model to pause its spin.</footer>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from './vendor/addons/loaders/DRACOLoader.js';
+import { buildItem } from './js/products.js';
+import { buildWorld } from './js/world.js';
+import { paintFerrari, glbCar } from './js/assets.js';
+import { modelViews, modelStats } from './js/modelviews.js';
+
+const items = await fetch('gallery.json').then((r) => r.json());
+const loader = new GLTFLoader(); const draco = new DRACOLoader(); draco.setDecoderPath('vendor/addons/libs/draco/gltf/'); loader.setDRACOLoader(draco);
+const mv = modelViews(document.getElementById('c'));
+const mb = (b) => b ? (b / 1e6).toFixed(b < 1e5 ? 2 : 1) + ' MB' : '';
+let world = null; const carGlb = {};
+async function make(it) {
+  if (it.type === 'tree') return { image: it.src, views: it.views };
+  if (it.type === 'product') return { obj: buildItem(it.key) };
+  if (it.type === 'car' && !it.src) { world ||= buildWorld(new THREE.Scene()); return { obj: world.cars[it.kind](0, 0, 0, it.color ?? undefined) }; }
+  if (it.type === 'car') {
+    const src = (await (carGlb[it.src] ||= loader.loadAsync(it.src))).scene;
+    if (it.kind !== 'ferrari') return { obj: glbCar(it.kind, src).car };
+    const car = src.clone(true); paintFerrari(car, it.color ?? undefined); return { obj: car };
+  }
+  const g = await loader.loadAsync(it.src);
+  let mixer = null;
+  if (g.animations.length) { mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(g.animations.find((a) => a.name === 'Walk') || g.animations[0]).play(); mixer.update(0.4); }
+  return { obj: g.scene, mixer };
+}
+function label(el, it, obj) {
+  const q = el.querySelector('.q'), st = el.querySelector('.st'), code = it.type === 'product' || (it.type === 'car' && !it.src);
+  if (it.type === 'tree') { q.className = 'q m'; q.textContent = 'Medium'; st.textContent = `flat picture, ${it.views} angles · ${mb(it.bytes)}`; return; }
+  if (!obj) { st.textContent = 'failed to load'; return; }
+  const s = modelStats(obj);
+  const lvl = code ? (s.tris >= 3000 ? ['m', 'Medium'] : ['s', 'Simple']) // shapes built in code never count as detailed
+    : s.tris >= 20000 || (s.tex >= 1024 && s.tris >= 5000) ? ['d', 'Detailed'] : s.tris >= 3000 ? ['m', 'Medium'] : ['s', 'Simple'];
+  q.className = 'q ' + lvl[0]; q.textContent = lvl[1];
+  st.textContent = [s.tris.toLocaleString() + ' triangles', s.tex ? `${s.tex}px textures` : (code ? 'built in code' : 'no textures'), mb(it.bytes)].filter(Boolean).join(' · ');
+}
+const list = document.getElementById('list');
+for (const g of [...new Set(items.map((i) => i.group))]) {
+  const h = document.createElement('h2'); h.textContent = g; list.append(h);
+  const grid = document.createElement('div'); grid.className = 'grid'; list.append(grid);
+  for (const it of items.filter((i) => i.group === g)) {
+    const el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = `<div class="view"></div><div class="lbl"><span class="n">#${it.n}</span>${it.name}<br><span class="q"></span><span class="st">${mb(it.bytes)}</span></div>`;
+    grid.append(el);
+    const v = mv.add(el.querySelector('.view'), () => make(it), (obj) => label(el, it, obj));
+    el.onclick = () => { v.spin = !v.spin; };
+  }
+}
+document.getElementById('sum').textContent = `${items.length} models, numbered for reference. Scroll to see them all.`;
+mv.start();
+</script>
+</body></html>
