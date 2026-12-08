@@ -214,7 +214,9 @@ const book2 = makeBook({ scene, camera, src: './book2/pages.json', mode: 'pager'
 book2.shelf.position.set(0.7, 1.18 + PH / 2, -25.6); book2.shelf.rotation.x = -0.08;
 { const t = tex(256, 128, (g, w, h) => { g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12); g.font = `700 48px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('\u2190 tap me!', w / 2, h / 2 + 2); });
   plane(0.26, 0.13, flat(t), 1.02, 1.3, -25.55); }
-const books = [book, book2], busy = () => books.some((b) => b.busy());
+const book3 = makeBook({ scene, camera, src: './book3/pages.json', mode: 'pager', delay: 1, title: 'Kids Holiday Book', px: [600, 900] });
+book3.shelf.position.set(1.95, 1.18 + PH / 2, -25.6); book3.shelf.rotation.x = -0.08;
+const books = [book, book2, book3], busy = () => books.some((b) => b.busy());
 
 // ---------- black-and-white Christmas tree in the back right corner: tap it for the colour glow-up ----------
 const TREE = V(5.3, 0, -24.8), show = makeXmasShow({ scene, camera, at: TREE });
