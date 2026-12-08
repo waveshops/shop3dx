@@ -218,7 +218,7 @@ const books = [book, book2], busy = () => books.some((b) => b.busy());
 
 // ---------- black-and-white Christmas tree in the back right corner: tap it for the colour glow-up ----------
 const TREE = V(5.3, 0, -24.8), show = makeXmasShow({ scene, camera, at: TREE });
-const bookGlow = books.map((b) => pulseOutline(b.shelf, { width: 0.004 })), treeGlow = pulseOutline(show.tree, { width: 0.025 });
+const bookGlow = books.map((b) => pulseOutline(b.shelf, { width: 0.02 })), treeGlow = pulseOutline(show.tree, { width: 0.025 });
 { const t = tex(256, 128, (g, w, h) => { g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12); g.font = `700 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('\u2605 tap the tree \u2605', w / 2, h / 2 + 2); });
   plane(0.7, 0.35, flat(t), TREE.x, 3.2, -25.95); }
 
