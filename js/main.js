@@ -287,7 +287,7 @@ addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) ret
 
 // house picker
 let pickedHouse = null;
-$('housesList').innerHTML = houses.map((h, i) => `<button data-i="${i}"><b>${h.data.name}</b><span>${h.data.blurb} · ${new Set(shoppables.filter((s) => s.userData.house === h.data.id).map((s) => s.userData.key)).size} items</span></button>`).join('') + (XMAS || houses.length < 2 ? '' : '<a href="xmas.html" style="display:block;padding:8px 6px;color:#b3121c;font-weight:600;text-decoration:none">Holly &amp; Pine Christmas shop →</a>');
+$('housesList').innerHTML = houses.map((h, i) => `<button data-i="${i}"><b>${h.data.name}</b><span>${h.data.blurb} · ${new Set(shoppables.filter((s) => s.userData.house === h.data.id).map((s) => s.userData.key)).size} items</span></button>`).join('') + '<a href="cafe2d.html" style="display:block;margin:4px 0;padding:8px 6px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;text-decoration:none"><b>2D Cafe</b><span>black &amp; white comic café &amp; store</span></a>' + (XMAS || houses.length < 2 ? '' : '<a href="xmas.html" style="display:block;padding:8px 6px;color:#b3121c;font-weight:600;text-decoration:none">Holly &amp; Pine Christmas shop →</a>');
 $('housesList').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const h = houses[+b.dataset.i]; pickedHouse = h; nav = null; stopTour(); setMode('walk'); Object.assign(player, { x: h.door.x + (h.data.yard.walk === 'curved' ? 2.4 : 0), z: 3, yaw: 0, pitch: -0.05 }); $('houses').classList.remove('open'); };
 let thumbsDone = false;
 $('bHouses').onclick = () => { $('houses').classList.toggle('open'); if (!thumbsDone) { thumbsDone = true; requestAnimationFrame(houseThumbs); } };

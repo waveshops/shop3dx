@@ -1,6 +1,6 @@
 // A 6 x 9 in hardcover book that sits on a shelf. Tap it: it flies to the centre of the screen, the cover opens and the pages
 // flip like a flip book, each page curling as it turns. Then tap the right/left half to turn one page, or the buttons to flip or close.
-// Pages come from book/pages.json: { "cover": "cover.jpg", "pages": ["01.jpg", "02.jpg", ...] } (files in web/book/). Any image
+// Arrows (buttons, keys or tapping a page half) turn pages by hand. Pages come from book/pages.json: { "cover": "cover.jpg", "pages": ["01.jpg", "02.jpg", ...] } (files in web/book/). Any image
 // size works; each is fitted onto a 2:3 page. With no pages listed, a hand-drawn flip-book demo is used.
 import * as THREE from 'three';
 
@@ -37,16 +37,20 @@ const demoPage = (n, frames, num) => (g, w, h) => {
 };
 const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
-export function makeBook({ scene, camera, src = './book/pages.json' }) {
+// mode 'flipbook': pages riffle through after opening. mode 'pager': one page at a time, pausing `delay` seconds between turns.
+export function makeBook({ scene, camera, src = './book/pages.json', mode = 'flipbook', delay = 1, title = 'be the art', px = PX }) {
+  const base = src.replace(/[^/]*$/, ''), url = (f) => (/^(https?:)?\//.test(f) ? f : base + f);
+  const cfgP = fetch(src, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // ---- the closed book on the shelf ----
   const coverC = cv(coverArt, false, [256, 384]);
-  const spine = toTex(cv((g, w, h) => { g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${w * 0.5}px ${FONT}`; g.fillText('be the art', 0, 0); g.restore(); }, false, [48, 384]));
+  const spine = toTex(cv((g, w, h) => { g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${w * 0.5}px ${FONT}`; g.fillText(title, 0, 0); g.restore(); }, false, [48, 384]));
   const edge = toTex(cv((g, w, h) => { g.strokeStyle = '#bbb'; g.lineWidth = 1; for (let y = 4; y < h; y += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, false, [64, 64]));
   const B = (o) => new THREE.MeshBasicMaterial(o);
   const shelf = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, BT), [B({ map: edge }), B({ map: spine }), B({ map: edge }), B({ map: edge }), B({ map: toTex(coverC) }), B({ color: 0x111111 })]);
   shelf.add(new THREE.LineSegments(new THREE.EdgesGeometry(shelf.geometry), new THREE.LineBasicMaterial({ color: 0x000000 })));
   const hit = new THREE.Mesh(new THREE.BoxGeometry(PW * 2.6, PH * 1.8, 0.3), B({ visible: false })); shelf.add(hit);
   scene.add(shelf);
+  cfgP.then(async (cfg) => { if (!cfg || !cfg.cover) return; const im = await loadImg(url(cfg.cover)); if (im) { shelf.material[4].map = toTex(cv(fit(im), false, [300, 450])); shelf.material[4].needsUpdate = true; } });
 
   // ---- the open-book rig, placed in front of the camera when opened ----
   const rig = new THREE.Group(), book = new THREE.Group(); rig.visible = false; book.visible = false; rig.add(book); scene.add(rig);
@@ -77,15 +81,15 @@ export function makeBook({ scene, camera, src = './book/pages.json' }) {
     const sh = 1 - 0.28 * Math.sin(th); L.fm.color.setScalar(sh); L.bm.color.setScalar(sh); L.last = L.p;
   };
   const build = async () => {
-    let cfg = null; try { const r = await fetch(src, { cache: 'no-cache' }); if (r.ok) cfg = await r.json(); } catch (e) { cfg = null; }
-    const list = Array.isArray(cfg) ? cfg : (cfg && cfg.pages) || [], base = src.replace(/[^/]*$/, '');
+    const cfg = await cfgP;
+    const list = Array.isArray(cfg) ? cfg : (cfg && cfg.pages) || [];
     let draws = [];
-    if (list.length) { const imgs = await Promise.all(list.map((f) => loadImg(/^(https?:)?\//.test(f) ? f : base + f))); draws = imgs.map((im) => (im ? fit(im) : () => {})); }
+    if (list.length) { const imgs = await Promise.all(list.map((f) => loadImg(url(f)))); draws = imgs.map((im) => (im ? fit(im) : () => {})); }
     else { const F = 16; for (let i = 0; i < F * 2; i++) draws.push(demoPage(i >> 1, F, i + 1)); }
-    if (cfg && cfg.cover) { const im = await loadImg(/^(https?:)?\//.test(cfg.cover) ? cfg.cover : base + cfg.cover); if (im) cover.g.children[0].material.map = toTex(cv(fit(im))); }
+    if (cfg && cfg.cover) { const im = await loadImg(url(cfg.cover)); if (im) cover.g.children[0].material.map = toTex(cv(fit(im), false, px)); }
     if (draws.length % 2) draws.push(() => {});
     const n = draws.length / 2;
-    for (let i = 0; i < n; i++) { const L = makeLeaf(cv(draws[2 * i]), cv(draws[2 * i + 1], true)); L.zR = (n - i) * EPS; L.zL = (i + 1) * EPS; shape(L); leaves.push(L); }
+    for (let i = 0; i < n; i++) { const L = makeLeaf(cv(draws[2 * i], false, px), cv(draws[2 * i + 1], true, px)); L.zR = (n - i) * EPS; L.zL = (i + 1) * EPS; shape(L); leaves.push(L); }
     cover.zR = (n + 1) * EPS; cover.zL = 0;
   };
 
@@ -93,11 +97,13 @@ export function makeBook({ scene, camera, src = './book/pages.json' }) {
   const ui = document.createElement('div');
   ui.style.cssText = 'position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:12px;z-index:5';
   const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'ink'; b.textContent = t; b.style.cssText = 'padding:8px 16px;font-size:18px;cursor:pointer'; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); ui.append(b); };
-  btn('⟲ Flip', () => flipAll()); btn('✕ Close', () => close());
+  btn('◀', () => prev()); if (mode === 'flipbook') btn('⟲ Flip', () => flipAll()); btn('▶', () => next()); btn('✕ Close', () => close());
   document.body.append(ui);
 
   // ---- state ----
-  let state = 'shelf', now = 0, fly = 0;
+  let state = 'shelf', now = 0, fly = 0, auto = null;
+  const next = () => { auto = null; if (state !== 'open') return; const L = leaves.find((l) => l.dir < 0); if (L) { L.dir = 1; L.dur = 0.8; L.start = now; } };
+  const prev = () => { auto = null; if (state !== 'open') return; const L = [...leaves].reverse().find((l) => l.dir > 0); if (L) { L.dir = -1; L.dur = 0.8; L.start = now; } };
   const jobs = [], later = (s, fn) => jobs.push({ at: now + s, fn });
   const from = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, to = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   const run = (dir, stagger, dur) => { (dir > 0 ? leaves : [...leaves].reverse()).forEach((L, i) => { L.dir = dir; L.dur = dur; L.start = now + i * stagger; }); };
@@ -111,7 +117,7 @@ export function makeBook({ scene, camera, src = './book/pages.json' }) {
     from.home = from.home || { p: from.p.clone(), q: from.q.clone() };
   };
   const close = () => {
-    if (state !== 'open') return; state = 'closing'; ui.style.display = 'none';
+    if (state !== 'open') return; state = 'closing'; auto = null; ui.style.display = 'none';
     run(-1, 0.03, 0.3); const t = leaves.length * 0.03 + 0.35;
     later(t, () => { cover.dir = -1; cover.dur = 0.5; cover.start = now; });
     later(t + 0.55, () => { book.visible = false; shelf.visible = true; state = 'fly-out'; fly = 0; });
@@ -120,7 +126,7 @@ export function makeBook({ scene, camera, src = './book/pages.json' }) {
   return {
     shelf,
     busy: () => state !== 'shelf',
-    close,
+    close, next, prev,
     tap(ndc) {
       ray.setFromCamera(ndc, camera);
       if (state === 'shelf') { if (ray.intersectObject(hit, false).length || ray.intersectObject(shelf, false).length) { open(); return true; } return false; }
@@ -129,8 +135,7 @@ export function makeBook({ scene, camera, src = './book/pages.json' }) {
       if (!h) return true;
       const lp = book.worldToLocal(h.point.clone());
       if (Math.abs(lp.y) > PH / 2 + 0.02 || Math.abs(lp.x) > PW + 0.03) { close(); return true; }
-      if (lp.x > 0) { const L = leaves.find((l) => l.dir < 0); if (L) { L.dir = 1; L.dur = 0.8; L.start = now; } }
-      else { const L = [...leaves].reverse().find((l) => l.dir > 0); if (L) { L.dir = -1; L.dur = 0.8; L.start = now; } }
+      if (lp.x > 0) next(); else prev();
       return true;
     },
     tick(dt) {
@@ -141,8 +146,9 @@ export function makeBook({ scene, camera, src = './book/pages.json' }) {
         shelf.position.lerpVectors(from.home.p, to.p, e).y += Math.sin(Math.PI * e) * 0.12; shelf.quaternion.slerpQuaternions(from.home.q, to.q, e);
         shelf.rotateY(Math.sin(Math.PI * e) * 0.6); backdrop.material.opacity = 0.72 * e;
         if (fly >= 1 && state === 'fly-out') { state = 'shelf'; rig.visible = false; shelf.position.copy(from.home.p); shelf.quaternion.copy(from.home.q); }
-        else if (fly >= 1) { state = 'wait'; ready.then(() => { shelf.visible = false; book.visible = true; state = 'open'; ui.style.display = 'flex'; cover.dir = 1; cover.dur = 0.7; cover.start = now; later(0.75, () => run(1, 0.12, 0.55)); }); }
+        else if (fly >= 1) { state = 'wait'; ready.then(() => { shelf.visible = false; book.visible = true; state = 'open'; ui.style.display = 'flex'; cover.dir = 1; cover.dur = 0.7; cover.start = now; if (mode === 'pager') auto = now + 0.7 + delay; else later(0.75, () => run(1, 0.12, 0.55)); }); }
       }
+      if (auto !== null && state === 'open' && now >= auto) { const L = leaves.find((l) => l.dir < 0); if (L) { L.dir = 1; L.dur = 0.9; L.start = now; auto = now + 0.9 + delay; } else auto = null; }
       if (cover.start <= now) cover.p = clamp(cover.p + cover.dir * dt / cover.dur, 0, 1);
       cover.g.rotation.y = -Math.PI * ease(cover.p); cover.g.position.z = (cover.zR || 0) + ((cover.zL || 0) - (cover.zR || 0)) * cover.p;
       for (const L of leaves) { if (L.start <= now) L.p = clamp(L.p + L.dir * dt / L.dur, 0, 1); if (L.p !== L.last) shape(L); }
