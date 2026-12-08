@@ -4,6 +4,7 @@ import { FRAME } from './frame.js';
 import * as THREE from 'three';
 import { makeTeddy } from './teddy.js';
 import { makeBook, PH } from './book.js';
+import { makeXmasShow } from './xmasshow.js';
 import { logger } from './logger.js';
 
 const q = new URLSearchParams(location.search);
@@ -214,17 +215,22 @@ book2.shelf.position.set(0.7, 1.18 + PH / 2, -25.6); book2.shelf.rotation.x = -0
   plane(0.26, 0.13, flat(t), 1.02, 1.3, -25.55); }
 const books = [book, book2], busy = () => books.some((b) => b.busy());
 
+// ---------- black-and-white Christmas tree in the back right corner: tap it for the colour glow-up ----------
+const TREE = V(5.3, 0, -24.8), show = makeXmasShow({ scene, camera, at: TREE });
+{ const t = tex(256, 128, (g, w, h) => { g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12); g.font = `700 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('\u2605 tap the tree \u2605', w / 2, h / 2 + 2); });
+  plane(0.7, 0.35, flat(t), TREE.x, 3.2, -25.95); }
+
 // ---------- walking ----------
 const areas = [[-9, 9, 0.35, 12.8], [-0.75, 0.75, -0.5, 0.5], [-5.6, 5.6, -11.6, -0.35], [-1.4, 1.4, -12.5, -11.5], [-6.3, 6.3, -25.4, -12.4]];
-const ok = (x, z) => areas.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+const ok = (x, z) => areas.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) && Math.hypot(x - TREE.x, z - TREE.z) > 1.1;
 const me = { x: 0, z: 10, yaw: 0, pitch: -0.04 };
 const keys = {}, joy = { x: 0, y: 0 };
-addEventListener('keydown', (e) => { if (e.key === 'Escape') books.forEach((b) => b.close()); const ob = books.find((b) => b.busy()); if (ob) { if (e.key === 'ArrowRight') ob.next(); if (e.key === 'ArrowLeft') ob.prev(); if (e.key.startsWith('Arrow')) e.preventDefault(); return; } keys[e.key.toLowerCase()] = 1; if (e.key.startsWith('Arrow')) e.preventDefault(); stopTour(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { books.forEach((b) => b.close()); show.stop(); } if (show.active()) return; const ob = books.find((b) => b.busy()); if (ob) { if (e.key === 'ArrowRight') ob.next(); if (e.key === 'ArrowLeft') ob.prev(); if (e.key.startsWith('Arrow')) e.preventDefault(); return; } keys[e.key.toLowerCase()] = 1; if (e.key.startsWith('Arrow')) e.preventDefault(); stopTour(); });
 addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = 0; });
 let drag = null, down = null;
-canvas.addEventListener('pointerdown', (e) => { stopTour(); down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (busy()) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', (e) => { stopTour(); down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (busy() || show.active()) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => { if (!drag || drag.id !== e.pointerId) return; me.yaw += (e.clientX - drag.x) * 0.005; me.pitch = clamp(me.pitch + (e.clientY - drag.y) * 0.004, -1.1, 1.1); drag.x = e.clientX; drag.y = e.clientY; });
-canvas.addEventListener('pointerup', (e) => { drag = null; if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 450) { const v = new THREE.Vector2(e.clientX / W() * 2 - 1, -(e.clientY / H()) * 2 + 1), ob = books.find((b) => b.busy()); if (ob) ob.tap(v); else books.some((b) => b.tap(v)); } down = null; });
+canvas.addEventListener('pointerup', (e) => { drag = null; if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 450) { const v = new THREE.Vector2(e.clientX / W() * 2 - 1, -(e.clientY / H()) * 2 + 1), ob = books.find((b) => b.busy()); if (show.active()) show.tap(v); else if (ob) ob.tap(v); else if (!books.some((b) => b.tap(v))) show.tap(v); } down = null; });
 canvas.addEventListener('pointercancel', () => { drag = null; });
 const jEl = document.getElementById('joy'), kEl = document.getElementById('knob');
 let jId = null;
@@ -246,7 +252,7 @@ const step = (dt) => {
 // ---------- guided tour ----------
 const stops = [
   [0, 10, 0, 3, 0], [-2.2, 6, -4.6, 1.6, 4], [0, 2, 0, 1.8, -6], [-1.2, -1.6, -3.3, 1.1, -3.9], [1.2, -4.5, 6, 2.2, -4],
-  [-1, -8, -3.6, 1.5, -11.5], [0, -10.6, 0, 2.2, -14], [0, -14.5, 0, 2.6, -26], [3.4, -19, 7, 1.4, -19], [-3.4, -22, -7, 1.4, -21], [0, -16, 0, 2.4, -26], [0, -24.1, 0, 1.3, -25.7],
+  [-1, -8, -3.6, 1.5, -11.5], [0, -10.6, 0, 2.2, -14], [0, -14.5, 0, 2.6, -26], [3.4, -19, 7, 1.4, -19], [-3.4, -22, -7, 1.4, -21], [0, -16, 0, 2.4, -26], [0, -24.1, 0, 1.3, -25.7], [2.6, -21.4, 5.3, 1.4, -24.8],
 ];
 let tour = null;
 const tourBtn = document.getElementById('tour');
@@ -272,7 +278,7 @@ const tourStep = (dt) => {
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  if (busy()) { /* reading: camera holds still */ } else if (tour) tourStep(dt); else { step(dt); camera.position.set(me.x, 1.6, me.z); camera.rotation.set(me.pitch, me.yaw, 0); }
+  if (show.tick(dt)) { /* tree show drives the camera */ } else if (busy()) { /* reading: camera holds still */ } else if (tour) tourStep(dt); else { step(dt); camera.position.set(me.x, 1.6, me.z); camera.rotation.set(me.pitch, me.yaw, 0); }
   teddy.userData.tick(t); books.forEach((b) => b.tick(dt));
   pendants.forEach((p, i) => { p.rotation.y = t * 0.15 + i; });
   renderer.render(scene, camera);

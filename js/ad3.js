@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { catalog, buildItem, money } from './products.js';
 import { dot, makeSnow, makeSparkle, makeBursts } from './fx.js';
 
-const CSS = `body.ad>*:not(#c):not(.ad-ui):not(script):not(#loader){display:none!important}
+export const CSS = `body.ad>*:not(#c):not(.ad-ui):not(script):not(#loader){display:none!important}
 #c{transition:filter .35s}body.tk-dark #c{filter:brightness(.32) saturate(.6)}body.tk-glow #c{filter:brightness(1.1) saturate(1.3) contrast(1.05)}
 .tk-cap{position:fixed;left:6vw;right:16vw;top:8vh;text-align:center;font:900 6.6vw/1.12 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;letter-spacing:-.01em;text-shadow:0 0 .6vw #000,0 .3vw 0 #000,0 -.2vw 0 #000,.2vw 0 0 #000,-.2vw 0 0 #000;z-index:30;transform:scale(.6);opacity:0;transition:transform .25s cubic-bezier(.3,1.8,.5,1),opacity .15s;pointer-events:none}
 .tk-cap.on{transform:scale(1);opacity:1}.tk-cap.big{font-size:13vw;color:#ffe27a}
@@ -22,7 +22,7 @@ const CSS = `body.ad>*:not(#c):not(.ad-ui):not(script):not(#loader){display:none
 .tk-rcpt .url{justify-content:center;margin-top:2vw;font:900 4.6vw/1.3 system-ui,sans-serif;color:#fff;background:#d4202c;border-radius:99px;padding:1.6vw}
 .tk-start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font:800 6vw system-ui,sans-serif;z-index:50;cursor:pointer}`;
 
-function makeAudio(on) {
+export function makeAudio(on) {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !on) return null;
   const ac = new AC(), out = ac.createGain(); out.gain.value = 0.85; out.connect(ac.destination);
   const noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
