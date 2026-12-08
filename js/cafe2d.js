@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { makeTeddy } from './teddy.js';
 import { makeBook, PH } from './book.js';
 import { makeXmasShow } from './xmasshow.js';
+import { pulseOutline } from './outline.js';
 import { logger } from './logger.js';
 
 const q = new URLSearchParams(location.search);
@@ -217,6 +218,7 @@ const books = [book, book2], busy = () => books.some((b) => b.busy());
 
 // ---------- black-and-white Christmas tree in the back right corner: tap it for the colour glow-up ----------
 const TREE = V(5.3, 0, -24.8), show = makeXmasShow({ scene, camera, at: TREE });
+const bookGlow = books.map((b) => pulseOutline(b.shelf, { width: 0.004 })), treeGlow = pulseOutline(show.tree, { width: 0.025 });
 { const t = tex(256, 128, (g, w, h) => { g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12); g.font = `700 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('\u2605 tap the tree \u2605', w / 2, h / 2 + 2); });
   plane(0.7, 0.35, flat(t), TREE.x, 3.2, -25.95); }
 
@@ -280,6 +282,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   if (show.tick(dt)) { /* tree show drives the camera */ } else if (busy()) { /* reading: camera holds still */ } else if (tour) tourStep(dt); else { step(dt); camera.position.set(me.x, 1.6, me.z); camera.rotation.set(me.pitch, me.yaw, 0); }
   teddy.userData.tick(t); books.forEach((b) => b.tick(dt));
+  bookGlow.forEach((g, i) => g.tick(t + i * 0.6, !books[i].busy())); treeGlow.tick(t + 1.2, !show.active());
   pendants.forEach((p, i) => { p.rotation.y = t * 0.15 + i; });
   renderer.render(scene, camera);
 });
