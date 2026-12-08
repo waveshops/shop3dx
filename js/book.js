@@ -1,7 +1,7 @@
 // A 6 x 9 in hardcover book that sits on a shelf. Tap it: it flies to the centre of the screen, the cover opens and the pages
 // flip like a flip book, each page curling as it turns. Then tap the right/left half to turn one page, or the buttons to flip or close.
 // Arrows (buttons, keys or tapping a page half) turn pages by hand. Pages come from book/pages.json: { "cover": "cover.jpg", "pages": ["01.jpg", "02.jpg", ...] } (files in web/book/). Any image
-// size works; each is fitted onto a 2:3 page. With no pages listed, a hand-drawn flip-book demo is used.
+// size works; each is fitted onto a 2:3 right-hand page (left pages stay blank). With no pages listed, a hand-drawn flip-book demo is used.
 import * as THREE from 'three';
 
 export const PW = 0.152, PH = 0.229, BT = 0.022;
@@ -84,12 +84,12 @@ export function makeBook({ scene, camera, src = './book/pages.json', mode = 'fli
     const cfg = await cfgP;
     const list = Array.isArray(cfg) ? cfg : (cfg && cfg.pages) || [];
     let draws = [];
-    if (list.length) { const imgs = await Promise.all(list.map((f) => loadImg(url(f)))); draws = imgs.map((im) => (im ? fit(im) : () => {})); }
+    if (list.length) { const imgs = await Promise.all(list.map((f) => loadImg(url(f)))); draws = imgs.flatMap((im) => [im ? fit(im) : () => {}, () => {}]); }
     else { const F = 16; for (let i = 0; i < F * 2; i++) draws.push(demoPage(i >> 1, F, i + 1)); }
     if (cfg && cfg.cover) { const im = await loadImg(url(cfg.cover)); if (im) cover.g.children[0].material.map = toTex(cv(fit(im), false, px)); }
     if (draws.length % 2) draws.push(() => {});
     const n = draws.length / 2;
-    for (let i = 0; i < n; i++) { const L = makeLeaf(cv(draws[2 * i], false, px), cv(draws[2 * i + 1], true, px)); L.zR = (n - i) * EPS; L.zL = (i + 1) * EPS; shape(L); leaves.push(L); }
+    for (let i = 0; i < n; i++) { const L = makeLeaf(cv(draws[2 * i], false, px), cv(draws[2 * i + 1], true, px)); L.zR = (n - i) * EPS; L.zL = 0.0016 + (i + 1) * EPS; shape(L); leaves.push(L); }
     cover.zR = (n + 1) * EPS; cover.zL = 0;
   };
 
