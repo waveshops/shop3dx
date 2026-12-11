@@ -33,8 +33,8 @@ Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, n
 scene.add(sun, sun.target);
 const roomLights = Array.from({ length: 4 }, () => { const l = new THREE.PointLight(0xffe8c8, 12, 13, 1.6); scene.add(l); return l; });
 
-try { const f = new FontFace('Great Vibes', 'url(vendor/fonts/GreatVibes-Regular.ttf)'); await f.load(); document.fonts.add(f); } catch (e) { console.warn('sign font', e); }
-let loading = !CAPTURE;
+let loading = !CAPTURE, shopReadyNow; const shopReady = new Promise((r) => { shopReadyNow = r; });
+const dropPoster = () => { const p = document.getElementById('poster'); if (p) { p.style.opacity = '0'; setTimeout(() => p.remove(), 500); } };
 const world = buildWorld(scene);
 let tickModels = () => {}, adCam = null;
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
@@ -50,13 +50,13 @@ setWarm((obj) => (warmChain = warmChain.then(async () => {
 addFlora(scene, world);
 {
   let idle = null; const bar = document.querySelector('#ldBar i');
-  const finish = () => { if (!loading) return; loading = false; logger.event('shop_loaded', { load_ms: Math.round(performance.now()) }); for (const t of $('shopGrid').children) t.style.display = ''; bar.style.width = '100%'; document.body.classList.remove('loading'); if (shopOpen) closeShop(); const el = document.getElementById('loader'); el.style.opacity = '0'; setTimeout(() => el.remove(), 600); };
-  onProgress((d, t) => { bar.style.width = `${Math.round(100 * (t ? d / t : 0) * 0.95)}%`; clearTimeout(idle); if (t && d === t) idle = setTimeout(() => warmChain.then(finish), 800); });
+  const finish = () => { if (!loading) return; loading = false; logger.event('shop_loaded', { load_ms: Math.round(performance.now()) }); for (const t of $('shopGrid').children) t.style.display = ''; bar.style.width = '100%'; document.body.classList.remove('loading'); if (shopOpen) closeShop(); const el = document.getElementById('loader'); el.style.opacity = '0'; setTimeout(() => el.remove(), 600); dropPoster(); shopReadyNow(); if (window.__wantTour) startTour(); };
+  onProgress((d, t) => { const pct = `${Math.round(100 * (t ? d / t : 0) * 0.95)}%`; bar.style.width = pct; const pp = document.getElementById('pPct'); if (pp) pp.textContent = pct; clearTimeout(idle); if (t && d === t) idle = setTimeout(() => warmChain.then(finish), 300); });
   setTimeout(finish, 25000);
-  if (!loading) { document.body.classList.remove('loading'); document.getElementById('loader').remove(); }
+  if (!loading) { document.body.classList.remove('loading'); document.getElementById('loader').remove(); dropPoster(); shopReadyNow(); }
 }
 world.onCar = () => applySky(sky);
-const modelsReady = addModels(scene, world, camera).then((t) => { tickModels = t; });
+const modelsReady = shopReady.then(() => addModels(scene, world, camera)).then((t) => { tickModels = t; });
 if (CAPTURE) await modelsReady;
 const pmrem = new THREE.PMREMGenerator(renderer), envCache = new Map();
 const { colliders, shoppables, blockers, houses } = world;
@@ -650,6 +650,7 @@ if (CAPTURE) {
   update(0); render();
 } else {
   if (loading) openShop();
+  setTimeout(dropPoster, 400);
   let last = performance.now();
   const frame = (now) => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)) || 0; last = now; twinkleTime.value = now / 1000; spinPreview(dt); if ((lazyTick = (lazyTick + 1) % 20) === 0 && lazy.length) loadNearby(); if (loading || shopOpen) { shopViews?.frame(); if (openItem) renderPreview(); } else { update(dt); games?.update(dt, now); render(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);

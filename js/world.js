@@ -63,8 +63,11 @@ function textTex(text, { w = 512, h = 128, font = '700 90px Georgia, serif', col
   if (vertical) [...text].forEach((ch, i, a) => g.fillText(ch, w / 2, h * (i + 0.5) / a.length)); else g.fillText(text, w / 2, h / 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+const signFont = new FontFace('Great Vibes', 'url(vendor/fonts/GreatVibes-Regular.ttf)');
+const signFontReady = signFont.load().then((f) => { document.fonts.add(f); }).catch((e) => console.warn('sign font', e));
 function signTex(name, sub) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 300; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 300;
+  const draw = () => { const g = c.getContext('2d'); g.letterSpacing = '0px';
   g.fillStyle = '#1c1c1e'; g.fillRect(0, 0, 1024, 300);
   for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${Math.random() > .5 ? '255,255,255' : '0,0,0'},.05)`; g.fillRect(Math.random() * 1024, Math.random() * 300, 3, 2); }
   const wood = g.createLinearGradient(0, 0, 1024, 300); wood.addColorStop(0, '#dcaa6c'); wood.addColorStop(0.5, '#b47c43'); wood.addColorStop(1, '#d6a062');
@@ -74,7 +77,10 @@ function signTex(name, sub) {
   cut(name, sub ? 180 : 205);
   if (sub) { g.font = '700 36px Georgia, serif'; g.letterSpacing = '12px'; const t = sub.toUpperCase(), tw = g.measureText(t).width; cut(t, 262); g.fillStyle = wood; for (const sgn of [-1, 1]) g.fillRect(512 + sgn * (tw / 2 + 30) - (sgn < 0 ? 170 : 0), 248, 170, 4); }
   g.fillStyle = '#a3a3a8'; for (const [x, y] of [[32, 32], [992, 32], [32, 268], [992, 268]]) { g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+  draw(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (signFont.status !== 'loaded') signFontReady.then(() => { draw(); t.needsUpdate = true; });
+  return t;
 }
 const imgLoader = new THREE.TextureLoader(), imgTexs = new Map(), imgMats = new Map();
 function imgTex(url, rx, ry) {
