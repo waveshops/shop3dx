@@ -50,7 +50,7 @@ setWarm((obj) => (warmChain = warmChain.then(async () => {
 })));
 addFlora(scene, world);
 {
-  let idle = null; const bar = document.querySelector('#ldBar i');
+  let idle = null; const bar = document.querySelector('#ldBar i') || { style: {} };
   const finish = () => { if (!loading) return; loading = false; window.__queue?.(1, true); logger.event('shop_loaded', { load_ms: Math.round(performance.now()) }); for (const t of $('shopGrid').children) t.style.display = ''; bar.style.width = '100%'; document.body.classList.remove('loading'); if (shopOpen) closeShop(); const el = document.getElementById('loader'); el.style.opacity = '0'; setTimeout(() => el.remove(), 600); dropPoster(); shopReadyNow(); if (window.__wantTour) startTour(); };
   onProgress((d, t) => { const pct = `${Math.round(100 * (t ? d / t : 0) * 0.95)}%`; bar.style.width = pct; const pp = document.getElementById('pPct'); if (pp) pp.textContent = pct; window.__queue?.(t ? d / t : 0); clearTimeout(idle); if (t && d === t) idle = setTimeout(() => warmChain.then(finish), 300); });
   setTimeout(finish, 25000);
