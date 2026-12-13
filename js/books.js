@@ -19,5 +19,8 @@ export const BOOKS = [
   B('allin', 'All In', 'David Baldacci', 'Thriller'),
   B('whistler', 'Whistler', 'Ann Patchett', 'Literary Fiction'),
   B('splinteredharmony', 'A Court of Splintered Harmony', 'Sarah J. Maas', 'Fantasy Romance'),
-  B('gladmom', "I'm Glad My Mom Died", 'Jennette McCurdy', 'Memoir')
+  B('gladmom', "I'm Glad My Mom Died", 'Jennette McCurdy', 'Memoir'),
+  B('outofsync', 'Out of Sync', 'Lance Bass', 'Memoir', { news: true, bullets: ["Lance Bass's *NSYNC memoir", 'Hardcover, paperback & Kindle', 'Audiobook on Audible'] }),
+  B('trueyou', 'True You', 'Janet Jackson', 'Memoir', { news: true, bullets: ["Janet Jackson's memoir", 'Hardcover, paperback & Kindle', 'Audiobook on Audible'] }),
+  B('moonwalk', 'Moonwalk', 'Michael Jackson', 'Memoir', { news: true, bullets: ["Michael Jackson's autobiography", 'Hardcover, paperback & Kindle', 'Audiobook on Audible'] }),
 ];

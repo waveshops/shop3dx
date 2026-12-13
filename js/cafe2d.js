@@ -53,7 +53,7 @@ const shopBook = (b, x, y) => {
   m.position.set(x, y + 0.1145, -25.6); m.rotation.x = -0.08; m.userData.book = b; scene.add(m); shopBooks.push(m); return m;
 };
 const feat = shopBook(BOOKS.find((b) => b.k === FEATURED), -1.95, 1.18), featGlow = pulseOutline(feat, { width: 0.1 });
-BOOKS.filter((b) => b.k !== FEATURED).forEach((b, i) => shopBook(b, -3.2 + (i % 4 - 1.5) * 0.29, 0.66 + Math.floor(i / 4) * 0.52));
+BOOKS.filter((b) => b.k !== FEATURED && !b.news).forEach((b, i) => shopBook(b, -3.2 + (i % 4 - 1.5) * 0.29, 0.66 + Math.floor(i / 4) * 0.52));
 const bk = document.getElementById('bk'); let bkOpen = null;
 const bkClose = () => { bk.style.display = 'none'; bkOpen = null; };
 const bkBuy = (action) => { const b = bkOpen; logger.event('buy_click', { action, item_id: 'book_' + b.k, item_name: b.title, house: 'cafe2d', store: 'amazon', price: 0 }); window.open(amazonUrl({ url: action === 'audible' ? b.audible : b.url }), '_blank', 'noopener'); };

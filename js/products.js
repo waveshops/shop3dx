@@ -6,6 +6,7 @@ import { scanned } from './scanned.js';
 import { warm } from './warm.js';
 import { track } from './progress.js';
 import { BOOKS } from './books.js';
+import { MUSIC, MUSIC_UNLIMITED } from './music.js';
 
 // Mirrors ShopBudget's DemoCatalog (ids B0DEMO00xx) plus home-decor items for the 3D houses (B0DEMO01xx).
 const P = (n, title, brand, cents, cat, stars, reviews, bullets) =>
@@ -123,6 +124,7 @@ export const catalog = {
   diamondrug: { ...P(141, 'Beige Diamond Trellis Tassel Area Rug, 8 x 10 ft', 'nuLOOM', 21999, 'Home & Kitchen', 4.5, 6410, ['Hand-loomed look', 'Tassel fringe', 'Low pile, easy clean']), amazon: true },
 };
 BOOKS.forEach((b, i) => { catalog['book_' + b.k] = { ...P(300 + i, b.title, b.author, 0, 'Books', 0, 0, b.bullets || [b.genre, 'Bestseller: hardcover, paperback & Kindle', 'Audiobook on Audible']), amazon: true, book: true, url: b.url, audible: b.audible }; });
+MUSIC.forEach((m, i) => { catalog['music_' + m.k] = { ...P(340 + i, m.title, m.artist, 0, 'Music', 0, 0, [`${m.year} album`, 'CD & vinyl on Amazon', 'Stream it with Amazon Music Unlimited']), amazon: true, music: true, year: m.year, url: m.url, audible: MUSIC_UNLIMITED }; });
 
 export const AMAZON_TAG = 'littlewavestu-20';
 export const amazonUrl = (p) => {
@@ -224,6 +226,12 @@ function greetingCard(g, k) {
   hinge.userData.anim = (t) => { hinge.rotation.y = -0.35 - ease(pulse((t % 6) / 6, 0.15, 0.6, 0.75)) * 2.3; };
 }
 // A hardcover standing upright: cover photo on the front, dark spine/back, cream page edges.
+function vinylModel(g, k) {
+  const w = 0.315, d = 0.006, edge = M(0x1d1d1f, { roughness: 0.7 });
+  const sleeve = new THREE.Mesh(new THREE.BoxGeometry(w, w, d), [edge, edge, edge, edge, cardMat(`music/${k}.jpg`), edge]); sleeve.position.y = w / 2; sleeve.castShadow = true; g.add(sleeve);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.002, 48), M(0x0b0b0b, { roughness: 0.35 })); disc.rotation.x = Math.PI / 2; disc.position.set(0.09, w / 2, 0); g.add(disc);
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.0024, 32), M(0xd4a017, { roughness: 0.6 })); label.rotation.x = Math.PI / 2; label.position.set(0.09, w / 2, 0); g.add(label);
+}
 function bookModel(g, k) {
   const w = 0.152, h = 0.229, d = 0.032, dark = M(0x1d1d1f, { roughness: 0.6 }), pg = M(0xf3ecdc, { roughness: 0.9 });
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [pg, dark, pg, pg, cardMat(`books/${k}.jpg`), dark]); m.position.y = h / 2; m.castShadow = true; g.add(m);
@@ -685,6 +693,7 @@ export const builders = {
   dogbed: (g) => { cyl(g, 0.45, 0.45, 0.08, 0x6d6875, 0, 0, 0, 28); const r = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 10, 28), M(0x8d8597, { roughness: 1 })); r.rotation.x = Math.PI / 2; r.position.y = 0.1; r.castShadow = true; g.add(r); },
 };
 for (const b of BOOKS) builders['book_' + b.k] = (g) => bookModel(g, b.k);
+for (const m of MUSIC) builders['music_' + m.k] = (g) => vinylModel(g, m.k);
 
 // Poly Haven (CC0) models sold as decor; size is [w, h, d] in metres after scaling the GLB to height h.
 const polyhaven = [
