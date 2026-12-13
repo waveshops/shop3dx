@@ -1,6 +1,7 @@
 import { FRAME } from './frame.js';
 import * as THREE from 'three';
 import { buildWorld, FRONT_Z, BACK_PATH_Z } from './world.js';
+import { FEATURED } from './books.js';
 import { buildItem, money, amazonUrl, catalog, builders, modelOf, fetchModel, lazy, twinkleTime } from './products.js';
 import { onProgress } from './progress.js';
 import { modelViews } from './modelviews.js';
@@ -183,17 +184,18 @@ function openCard(item) {
   const cb = BUDGET.cats[p.cat], catAfter = cb ? cb.spent * 100 + cart.filter((q) => q.cat === p.cat).reduce((s, q) => s + q.cents, 0) + p.cents : 0;
   const house = houses.find((h) => h.data.id === item.userData.house);
   $('info').innerHTML = `<div class="muted">${house ? house.data.name + ' · ' : ''}${p.cat}</div><h3>${p.title}</h3>
-    <div class="muted">${p.brand} · ${p.reviews ? `★ ${p.stars} (${p.reviews.toLocaleString()})` : 'New on Etsy'}</div><div class="price">${money(p.cents)}</div>
+    <div class="muted">${p.brand} · ${p.reviews ? `★ ${p.stars} (${p.reviews.toLocaleString()})` : p.book ? 'Bestseller' : 'New on Etsy'}</div><div class="price">${p.book ? '<span class="muted">Hardcover, paperback, Kindle &amp; Audible</span>' : money(p.cents)}</div>
     <ul>${p.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>
     <div class="muted">Month after purchase: ${money(after)} / $${BUDGET.monthly}</div>${fmtBar(after / 100, BUDGET.monthly)}
     ${cb ? `<div class="muted">${p.cat}: ${money(catAfter)} / $${cb.limit}</div>${fmtBar(catAfter / 100, cb.limit)}` : ''}`;
-  $('panel').style.display = 'block'; $('add').classList.remove('pressed'); $('amz').style.display = p.amazon || p.etsy ? 'block' : 'none'; $('amz').textContent = p.etsy ? 'Buy on Etsy' : 'Buy on Amazon'; $('amzView').textContent = p.etsy ? 'View on Etsy' : 'View on Amazon'; $('amzLink').textContent = (p.etsy ? '' : 'As an Amazon Associate I earn from qualifying purchases. ') + amazonUrl(p); games?.onCard(item);
+  $('panel').style.display = 'block'; $('add').classList.remove('pressed'); $('amz').style.display = p.amazon || p.etsy ? 'block' : 'none'; $('amz').textContent = p.etsy ? 'Buy on Etsy' : p.book ? 'Buy the book on Amazon' : 'Buy on Amazon'; $('aud').style.display = p.audible ? 'block' : 'none'; $('amzView').textContent = p.etsy ? 'View on Etsy' : 'View on Amazon'; $('amzLink').textContent = (p.etsy ? '' : 'As an Amazon Associate I earn from qualifying purchases. ') + amazonUrl(p); games?.onCard(item);
 }
 function closeCard() { setFull(false); $('panel').style.display = 'none'; openItem = null; for (const f of sAnims) f(0); sAnims = []; }
 function addToCart() { if (!openItem) return; const p = openItem.userData.product; cart.push(p); renderCart(); toast('Added to cart: ' + p.title); closeCard(); }
 $('add').onclick = addToCart; $('close').onclick = closeCard;
 const logBuy = (action) => { const p = openItem.userData.product; logger.event('buy_click', { action, item_id: openItem.userData.key, item_name: p.title, house: openItem.userData.house || '', store: p.etsy ? 'etsy' : 'amazon', price: p.cents / 100 }); };
 $('amz').onclick = () => { if (openItem) logBuy('buy'), window.open(amazonUrl(openItem.userData.product), '_blank', 'noopener'); };
+$('aud').onclick = () => { if (openItem) logBuy('audible'), window.open(amazonUrl({ url: openItem.userData.product.audible }), '_blank', 'noopener'); };
 $('amzView').onclick = () => { if (openItem) logBuy('view'), window.open(amazonUrl(openItem.userData.product), '_blank', 'noopener'); };
 
 // hover tag (one shared sprite)
@@ -315,12 +317,12 @@ async function openShop() {
     const where = {}; for (const s of shoppables) where[s.userData.key] ||= s.userData.house;
     const tris = await fetch('models/tris.json').then((r) => r.json()).catch(() => ({})); if (sv !== shopViews) return;
     const procTris = (k) => { const g = new THREE.Group(); let t = 0; try { builders[k](g); } catch (e) { return 0; } g.traverse((o) => { if (o.isMesh) { t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; o.geometry.dispose(); } }); return t; };
-    const keys = Object.keys(catalog).filter((k) => builders[k] && !(loading && catalog[k].cat === 'Cars') && (!XMAS || (where[k] === 'xmas' && catalog[k].cat === 'Holiday') || (loading && catalog[k].cat === 'Cards & Gifts'))).map((k) => ({ k, n: num['product:' + k] ?? num['glb:' + modelOf[k]] ?? num['car:' + k.slice(4) + ':None'], t: modelOf[k] ? tris[modelOf[k]] || 0 : procTris(k) }))
+    const keys = Object.keys(catalog).filter((k) => builders[k] && !(loading && catalog[k].cat === 'Cars') && (!XMAS || (where[k] === 'xmas' && catalog[k].cat === 'Holiday') || catalog[k].cat === 'Books' || (loading && catalog[k].cat === 'Cards & Gifts'))).map((k) => ({ k, n: num['product:' + k] ?? num['glb:' + modelOf[k]] ?? num['car:' + k.slice(4) + ':None'], t: modelOf[k] ? tris[modelOf[k]] || 0 : procTris(k) }))
       .sort((a, b) => (loading ? a.t - b.t : b.t - a.t));
     $('shopN').textContent = `${keys.length} items`;
     for (const { k, n } of keys) {
-      const p = catalog[k], el = document.createElement('div'); el.className = 'tile'; el.dataset.cat = p.cat; el.dataset.q = [p.title, p.brand, p.cat, ...(p.bullets || [])].join(' ').toLowerCase();
-      el.innerHTML = `<div class="view"></div><div class="lbl">${n ? `<b>#${n}</b> ` : ''}${p.title}<div class="price">${money(p.cents)} ${p.stars ? `<span class="muted">★ ${p.stars}</span>` : '<span class="muted">Etsy</span>'}</div></div>`;
+      const p = catalog[k], el = document.createElement('div'); el.className = 'tile'; el.dataset.cat = p.cat; el.dataset.k = k; el.dataset.q = [p.title, p.brand, p.cat, ...(p.bullets || [])].join(' ').toLowerCase();
+      el.innerHTML = `<div class="view"></div><div class="lbl">${n ? `<b>#${n}</b> ` : ''}${p.title}<div class="price">${p.book ? 'Book · Audible' : money(p.cents)} ${p.book ? '' : p.stars ? `<span class="muted">★ ${p.stars}</span>` : '<span class="muted">Etsy</span>'}</div></div>`;
       $('shopGrid').append(el);
       shopViews?.add(el.querySelector('.view'), async () => ({ obj: buildItem(k) }));
       el.onclick = () => { if (shopQ.q) logger.event('search_click', { query: shopQ.q, where: shopQ.from, item: k }); const it = buildItem(k); it.userData.house = where[k]; openCard(it); };
@@ -340,7 +342,7 @@ async function openShop() {
       $('shopQ').onkeydown = (e) => { if (e.key === 'Enter') { clearTimeout(shopQ.t); logSearch(apply(), cat); $('shopQ').blur(); } };
       for (const c of ['All', ...cats]) { const b = document.createElement('button'); b.textContent = c; b.onclick = () => pick(c); $('shopCats').append(b); }
       pick('All');
-      if (loading) for (const t of $('shopGrid').children) if (t.dataset.cat !== 'Cards & Gifts') t.style.display = 'none'; // loading screen shows only the greeting cards
+      if (loading) for (const t of $('shopGrid').children) if (t.dataset.k !== 'book_' + FEATURED) t.style.display = 'none'; else t.classList.add('feat'); // loading screen shows only the featured book
   }
   shopViews?.start();
 }

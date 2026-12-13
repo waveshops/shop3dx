@@ -1,6 +1,6 @@
-// ?iphone: lay the page out at iPhone 17 Pro Max size (440 x 956 points, portrait), scaled to fit the window, for recording phone-shaped videos.
+// ?iphone (or window.__IPHONE set before the modules load): lay the page out at iPhone 17 Pro Max size (440 x 956 points, portrait), scaled to fit the window, for recording phone-shaped videos.
 const q = new URLSearchParams(location.search);
-export const FRAME = q.has('iphone') ? { w: 440, h: 956 } : null;
+export const FRAME = q.has('iphone') || window.__IPHONE ? { w: 440, h: 956 } : null;
 if (FRAME) {
   Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => FRAME.w });
   Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => FRAME.h });

@@ -5,6 +5,7 @@ import { DRACOLoader } from '../vendor/addons/loaders/DRACOLoader.js';
 import { scanned } from './scanned.js';
 import { warm } from './warm.js';
 import { track } from './progress.js';
+import { BOOKS } from './books.js';
 
 // Mirrors ShopBudget's DemoCatalog (ids B0DEMO00xx) plus home-decor items for the 3D houses (B0DEMO01xx).
 const P = (n, title, brand, cents, cat, stars, reviews, bullets) =>
@@ -121,6 +122,7 @@ export const catalog = {
   boucleottoman: { ...P(140, 'Round Boucle Ottoman with Wood Legs, Cream', 'Christopher Knight Home', 12999, 'Furniture', 4.5, 2870, ['Bouclé upholstery', 'Solid wood legs', '18 in tall']), amazon: true },
   diamondrug: { ...P(141, 'Beige Diamond Trellis Tassel Area Rug, 8 x 10 ft', 'nuLOOM', 21999, 'Home & Kitchen', 4.5, 6410, ['Hand-loomed look', 'Tassel fringe', 'Low pile, easy clean']), amazon: true },
 };
+BOOKS.forEach((b, i) => { catalog['book_' + b.k] = { ...P(300 + i, b.title, b.author, 0, 'Books', 0, 0, b.bullets || [b.genre, 'Bestseller: hardcover, paperback & Kindle', 'Audiobook on Audible']), amazon: true, book: true, url: b.url, audible: b.audible }; });
 
 export const AMAZON_TAG = 'littlewavestu-20';
 export const amazonUrl = (p) => {
@@ -220,6 +222,11 @@ function greetingCard(g, k) {
   const hinge = new THREE.Group(); hinge.position.set(-w / 2, 0, 0.002); hinge.rotation.y = -0.35; tilt.add(hinge);
   cardFace(hinge, w, h, cardMat(`cards/${k}-front.jpg`), w / 2, h / 2, 0.001, 0); cardFace(hinge, w, h, M(0xf6f0e4, { roughness: 0.85 }), w / 2, h / 2, 0, Math.PI);
   hinge.userData.anim = (t) => { hinge.rotation.y = -0.35 - ease(pulse((t % 6) / 6, 0.15, 0.6, 0.75)) * 2.3; };
+}
+// A hardcover standing upright: cover photo on the front, dark spine/back, cream page edges.
+function bookModel(g, k) {
+  const w = 0.152, h = 0.229, d = 0.032, dark = M(0x1d1d1f, { roughness: 0.6 }), pg = M(0xf3ecdc, { roughness: 0.9 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [pg, dark, pg, pg, cardMat(`books/${k}.jpg`), dark]); m.position.y = h / 2; m.castShadow = true; g.add(m);
 }
 function postcard(g) {
   const w = 0.152, h = 0.102, p = new THREE.Group(); p.position.y = h / 2 + 0.004; p.rotation.x = -0.12; g.add(p);
@@ -677,6 +684,7 @@ export const builders = {
   },
   dogbed: (g) => { cyl(g, 0.45, 0.45, 0.08, 0x6d6875, 0, 0, 0, 28); const r = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 10, 28), M(0x8d8597, { roughness: 1 })); r.rotation.x = Math.PI / 2; r.position.y = 0.1; r.castShadow = true; g.add(r); },
 };
+for (const b of BOOKS) builders['book_' + b.k] = (g) => bookModel(g, b.k);
 
 // Poly Haven (CC0) models sold as decor; size is [w, h, d] in metres after scaling the GLB to height h.
 const polyhaven = [
