@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swipe Your Stance · TikTok ad</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#ad{position:absolute;left:50%;top:50%;width:440px;height:956px;margin:-478px 0 0 -220px;overflow:hidden;background:#13131a;font-family:Inter,system-ui,sans-serif;color:#f5f1e8;transform-origin:50% 50%}
+.H{font-family:'Bebas Neue',Impact,sans-serif;line-height:.95}
+.abs{position:absolute}
+#pill{left:20px;top:26px;font:900 15px Inter,sans-serif;letter-spacing:.14em;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px}#pill i{font-style:normal;color:#ff4f5a}
+.card{left:20px;top:84px;width:400px;height:711px;border-radius:22px;overflow:hidden;background:#222 center/cover no-repeat;box-shadow:0 18px 40px rgba(0,0,0,.55);transform-origin:50% 120%}
+.card .shade{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.card h2{position:absolute;left:24px;right:24px;bottom:92px;margin:0;font-size:64px}
+.card p{position:absolute;left:24px;right:24px;bottom:36px;margin:0;font:800 21px/1.25 Inter,sans-serif}
+.stamp{top:150px;padding:6px 14px;border:5px solid;border-radius:12px;font-size:50px;background:rgba(0,0,0,.35);white-space:nowrap;opacity:0}
+.stamp.yes{left:22px;color:#5ef08a;border-color:#5ef08a;transform:rotate(-14deg)}.stamp.no{right:22px;color:#ff4f5a;border-color:#ff4f5a;transform:rotate(14deg)}
+#ad .bar{left:7%;right:7%;top:632px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111}#ad .bar b{font:900 16px Inter,sans-serif;letter-spacing:.06em}#ad .bar small{font:700 12px Inter,sans-serif;opacity:.7}
+#cap{left:0;right:0;top:812px;text-align:center;font-size:44px;padding:0 20px}
+#touch{width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(255,255,255,.45);border:3px solid #fff;box-shadow:0 0 25px rgba(255,255,255,.6);opacity:0}
+#match{inset:0;background:#17161b url(swipe/standards.jpg) center 0/100% auto no-repeat;opacity:0}
+#mBan{left:0;right:0;top:800px;text-align:center}
+#mBan b{display:inline-block;background:#ff4f5a;color:#fff;font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:64px;padding:6px 24px 0;transform:rotate(-3deg)}
+.ht{color:#ff4f5a;font-size:34px;opacity:0}
+#end{inset:0;background:#f4f0e5;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;padding:0 30px}
+#end .big{font-size:104px}#end .sub{font:800 23px/1.3 Inter,sans-serif;margin:18px 0 34px}
+#end .url{font:900 30px Inter,sans-serif;background:#111;color:#f5f1e8;padding:16px 26px;border-radius:16px}
+#end .bio{font:800 18px Inter,sans-serif;letter-spacing:.12em;margin-top:22px;color:#e05a75}
+#end .face{width:150px;height:150px;background:url(swipe/jt.jpg) 50% 57%/320% auto no-repeat;border-radius:50%;border:5px solid #ff4f5a;margin-bottom:24px}
+</style></head><body>
+<div id="ad">
+  <div id="cards"></div>
+  <div class="abs" id="pill">SWIPE YOUR <i>STANCE</i></div>
+  <div class="abs H" id="cap"></div>
+  <div class="abs" id="touch"></div>
+  <div class="abs" id="match"><div class="abs" id="mBan"><b>IT'S A MATCH!</b></div></div>
+  <div class="abs" id="end"><div class="face"></div><div class="H big">Swipe your stance</div><div class="sub">Team JT or not buying it?<br>Match with people who swiped like you.</div><div class="url">waveshops.com/swipe</div><div class="bio">LINK IN BIO ♥</div></div>
+</div>
+<script>
+// Deterministic timeline: render(t) draws the ad at t seconds, so ?capture can step it frame by frame.
+const CARDS = [
+  { img: 'swipe/jt.jpg', poster: true, dir: -1, stamp: 'NOT BUYING IT', cap: 'Team JT? Or not buying it?' },
+  { img: 'news/britney-2013.jpg', name: 'Britney Spears', q: 'Her memoir told the real story?', dir: 1, stamp: 'TEAM BRITNEY', cap: 'Swipe on celebrity stances' },
+  { img: 'news/janet.jpg', name: 'Janet Jackson', q: 'Janet took the blame for 2004?', dir: 1, stamp: 'JUSTICE FOR JANET', cap: 'Right if you agree' },
+  { img: 'news/lance.jpg', name: 'Lance Bass', q: 'JT ended *NSYNC, not Britney?', dir: 1, stamp: 'TEAM LANCE', cap: 'Find your people' }
+];
+const SEG = [[0, 2.4, 3.6], [3.9, 5.2, 6.1], [6.4, 7.5, 8.3], [8.6, 9.6, 10.4]]; // [appears, drag starts, flies off]
+const T_MATCH = 10.8, T_END = 13.8, DUR = 17;
+const $ = (id) => document.getElementById(id), box = $('cards');
+const els = CARDS.map((c, i) => {
+  const d = document.createElement('div'); d.className = 'abs card'; d.style.backgroundImage = `url(${c.img})`; d.style.zIndex = 10 - i;
+  d.innerHTML = (c.poster ? '<div class="abs bar"><b>JUSTIN TIMBERLAKE</b><small>&larr; Not buying it &middot; Team JT &rarr;</small></div>' : `<div class="shade"></div><h2 class="H">${c.name}</h2><p>${c.q}</p>`) + `<div class="abs stamp H ${c.dir > 0 ? 'yes' : 'no'}">${c.stamp}</div>`;
+  box.append(d); return d;
+});
+const hearts = Array.from({ length: 14 }, (_, i) => { const h = document.createElement('div'); h.className = 'abs ht'; h.textContent = '♥'; $('match').append(h); return h; });
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (k) => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, out = (k) => 1 - (1 - k) ** 3;
+function render(t) {
+  let cap = '', touch = null;
+  els.forEach((el, i) => {
+    const [a, d, f] = SEG[i], c = CARDS[i];
+    if (t < a - 0.01 && i) { el.style.opacity = 1; el.style.transform = `scale(${0.94})`; return; }
+    let x = 0, r = 0, s = 1, o = 1, st = 0;
+    if (t < d) { s = i ? 0.94 + 0.06 * out(cl((t - a) / 0.3)) : 1.06 - 0.06 * out(cl(t / 0.8)); cap = c.cap; }
+    else if (t < f) { const k = ease(cl((t - d) / (f - d))); x = c.dir * 130 * k; r = c.dir * 12 * k; st = cl(k * 1.6); cap = c.cap; touch = [220 + x, 520 + 10 * k]; }
+    else { const k = cl((t - f) / 0.35); x = c.dir * (130 + 520 * k * k); r = c.dir * (12 + 14 * k); st = 1; o = 1 - k; }
+    el.style.transform = `translate(${x}px,0) rotate(${r}deg) scale(${s})`; el.style.opacity = o;
+    el.querySelector('.stamp').style.opacity = st;
+  });
+  const capEl = $('cap'); if (capEl.textContent !== cap) capEl.textContent = cap;
+  capEl.style.opacity = t < T_MATCH ? 1 : 0;
+  const te = $('touch'); te.style.opacity = touch ? 1 : 0; if (touch) { te.style.left = touch[0] + 'px'; te.style.top = touch[1] + 'px'; }
+  const m = cl((t - T_MATCH) / 0.4); $('match').style.opacity = m;
+  const b = cl((t - T_MATCH - 0.6) / 0.35), bs = b < 1 ? 0.3 + 0.9 * out(b) : 1.2 - 0.2 * cl((t - T_MATCH - 0.95) / 0.2);
+  $('mBan').style.opacity = b; $('mBan').style.transform = `scale(${bs})`;
+  hearts.forEach((h, i) => { const k = cl((t - T_MATCH - 0.7 - i * 0.05) / 1.6), a = i / hearts.length * Math.PI * 2;
+    h.style.opacity = k > 0 ? 1 - k : 0; h.style.left = 205 + Math.cos(a) * 230 * out(k) + 'px'; h.style.top = 820 + Math.sin(a) * 160 * out(k) - 120 * k + 'px'; h.style.transform = `scale(${0.6 + k})`; });
+  const e = cl((t - T_END) / 0.5); $('end').style.opacity = e;
+  $('end').firstElementChild.style.transform = `scale(${0.6 + 0.4 * out(e)})`;
+  $('end').querySelector('.url').style.transform = `scale(${1 + 0.05 * Math.sin(Math.max(0, t - T_END) * 6)})`;
+}
+window.render = render; window.DUR = DUR;
+const fit = () => { const s = Math.min(innerWidth / 440, innerHeight / 956); $('ad').style.transform = `scale(${s})`; };
+if (!location.search.includes('capture')) { fit(); addEventListener('resize', fit); let t0 = null;
+  document.fonts.ready.then(() => requestAnimationFrame(function f(now) { t0 ??= now; render(((now - t0) / 1000) % DUR); requestAnimationFrame(f); })); }
+else render(0);
+</script></body></html>
