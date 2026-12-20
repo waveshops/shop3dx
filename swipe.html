@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Swipe Your Stance · Celebrity Dating</title>
+<meta name="description" content="Team JT or not buying it? Swipe on celebrity stances and match with people who agree.">
+<meta property="og:title" content="Team JT? Or not buying it? Swipe your stance."><meta property="og:image" content="https://waveshops.com/swipe/jt.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#f5f1e8}
+#app{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh * 440 / 956));height:min(100dvh,calc(100vw * 956 / 440));overflow:hidden;background:#13131a;container-type:size;user-select:none;-webkit-user-select:none}
+@media (min-aspect-ratio:3/4){#app{border-radius:3.5cqw;box-shadow:0 0 0 1px #333,0 20px 60px rgba(0,0,0,.6)}}
+.H{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.01em;line-height:.95}
+.top{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 2.5cqw) 4cqw 0;pointer-events:none}
+.top b{font:900 3.6cqw Inter,sans-serif;letter-spacing:.14em;background:rgba(0,0,0,.55);padding:1.4cqw 2.6cqw;border-radius:99px}.top b i{font-style:normal;color:#ff4f5a}
+.dots{display:flex;gap:1.2cqw}.dots span{width:2cqw;height:2cqw;border-radius:50%;background:rgba(255,255,255,.35)}.dots span.on{background:#fff}
+#stack{position:absolute;inset:0}
+.card{position:absolute;inset:0;background:#13131a center/cover no-repeat;touch-action:none;will-change:transform;cursor:grab;overflow:hidden}
+.card.fly{transition:transform .45s ease-in,opacity .45s}.card.back{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.card .shade{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.card .info{position:absolute;left:6cqw;right:6cqw;bottom:22cqw}
+.card .info h2{margin:0;font-size:15cqw}.card .info p{margin:1.5cqw 0 0;font:700 5cqw/1.25 Inter,sans-serif}
+.card .credit{position:absolute;right:2cqw;bottom:1.2cqw;font:500 2.2cqw Inter,sans-serif;opacity:.6}
+.card .bar{position:absolute;left:7%;right:7%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111;text-align:center}
+.card .bar b{font:900 3.7cqw Inter,sans-serif;letter-spacing:.06em}.card .bar small{font:700 2.8cqw Inter,sans-serif;opacity:.7;margin-top:.4cqw}
+.stamp{position:absolute;top:30%;padding:1.5cqw 3.5cqw;border:1.2cqw solid;border-radius:3cqw;font-size:11cqw;opacity:0;pointer-events:none;background:rgba(0,0,0,.35);white-space:nowrap}
+.stamp.yes{left:5cqw;color:#5ef08a;border-color:#5ef08a;transform:rotate(-14deg)}.stamp.no{right:5cqw;color:#ff4f5a;border-color:#ff4f5a;transform:rotate(14deg)}
+.card.poster{background-size:100% auto;background-position:center 9cqw;background-color:#13131a}
+.card.poster .bar{top:167cqw;height:10cqw}
+.hint{position:absolute;top:87cqw;width:24%;height:29cqw}.hint.l{left:2%}.hint.r{right:2%}
+#btns{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 4.5cqw);z-index:20;display:flex;justify-content:center;gap:14cqw;transition:opacity .3s}
+#btns button{width:16cqw;height:16cqw;border-radius:50%;border:0;font:900 7cqw Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2cqw 6cqw rgba(0,0,0,.5);cursor:pointer}
+#bNo{background:#fff;color:#ff4f5a}#bYes{background:#ff4f5a;color:#fff}
+.screen{position:absolute;inset:0;z-index:40;opacity:0;pointer-events:none;transition:opacity .45s;display:flex;flex-direction:column}
+.screen.on{opacity:1;pointer-events:auto}
+#result{background:#17161b center/100% auto no-repeat}#result.light{background-color:#f4f0e5}#result .tap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 5cqw);text-align:center;font:800 4cqw Inter,sans-serif;letter-spacing:.12em;animation:bob 1.4s infinite}
+#result.light .tap{color:#111}
+@keyframes bob{50%{transform:translateY(-1.5cqw);opacity:.6}}
+#join{background:#13131a;padding:calc(env(safe-area-inset-top) + 16cqw) 7cqw calc(env(safe-area-inset-bottom) + 6cqw);overflow-y:auto}
+#join .tag{align-self:center;background:#ff4f5a;color:#fff;font:800 3.6cqw Inter,sans-serif;letter-spacing:.08em;padding:1.6cqw 3.4cqw}
+#join h1{margin:5cqw 0 0;font-size:17cqw;text-align:center}
+#join .lead{margin:3cqw 0 0;text-align:center;font:600 4.3cqw/1.35 Inter,sans-serif;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw;margin:6cqw 0 0}
+.chips span{font:800 3.5cqw Inter,sans-serif;padding:1.8cqw 3.2cqw;border-radius:99px;background:#f5f1e8;color:#111}.chips span.no{background:transparent;color:#f5f1e8;border:.5cqw solid #f5f1e8}
+form{margin:7cqw 0 0;display:flex;flex-direction:column;gap:3cqw}
+input[type=email]{width:100%;font:600 4.6cqw Inter,sans-serif;padding:4.2cqw 4.6cqw;border-radius:3cqw;border:0;background:#f5f1e8;color:#111;outline:none;user-select:text;-webkit-user-select:text}
+form button,.btn2{font:900 4.6cqw Inter,sans-serif;letter-spacing:.04em;padding:4.4cqw;border:0;border-radius:3cqw;background:#ff4f5a;color:#fff;cursor:pointer}
+.btn2{background:transparent;border:.5cqw solid #f5f1e8;color:#f5f1e8;margin-top:3cqw}
+.fine{margin:4cqw 0 0;text-align:center;font:500 3cqw/1.4 Inter,sans-serif;opacity:.55}
+#err{color:#ff8a92;font:700 3.4cqw Inter,sans-serif;text-align:center;min-height:4cqw}
+#done{background:#f5f1e8;color:#111;align-items:center;justify-content:center;text-align:center;padding:0 8cqw}
+#done h1{margin:0;font-size:19cqw}#done p{font:600 4.4cqw/1.4 Inter,sans-serif;margin:4cqw 0 8cqw}
+#done .heart{font-size:22cqw;color:#e05a75;line-height:1;margin-bottom:4cqw}
+#done .btn2{border-color:#111;color:#111;width:100%}#done #share{width:100%;margin:0}
+</style></head><body>
+<div id="app">
+  <div class="top"><b>SWIPE YOUR <i>STANCE</i></b><div class="dots" id="dots"></div></div>
+  <div id="stack"></div>
+  <div id="btns"><button id="bNo" aria-label="Swipe left">✕</button><button id="bYes" aria-label="Swipe right">♥</button></div>
+  <div class="screen" id="result"><div class="tap">TAP TO SEE YOUR MATCHES ▸</div></div>
+  <div class="screen" id="join">
+    <div class="tag">YOUR STANCES</div>
+    <h1 class="H" id="jTitle">Find your match</h1>
+    <p class="lead">Matching opens soon. Sign up and we'll email you people who swiped like you.</p>
+    <div class="chips" id="chips"></div>
+    <form id="form" novalidate>
+      <input type="email" id="email" placeholder="your@email.com" autocomplete="email" inputmode="email" required>
+      <div id="err"></div>
+      <button type="submit" id="go">GET MY MATCHES ♥</button>
+    </form>
+    <button class="btn2" id="again1">↺ Swipe again</button>
+    <p class="fine">By signing up you agree to get emails from Wave Shops. Unsubscribe anytime. Just for fun; celebrities are not affiliated.</p>
+  </div>
+  <div class="screen" id="done">
+    <div class="heart">♥</div><h1 class="H">You're on the list!</h1>
+    <p>We'll email you when your matches are ready. Send this to a friend and see if you match.</p>
+    <button class="btn2" id="share" style="background:#111;color:#f5f1e8">Share with a friend</button>
+    <button class="btn2" id="again2">↺ Swipe again</button>
+  </div>
+</div>
+<!-- MailerLite Universal -->
+<script>
+    (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[])
+    .push(arguments);},l=d.createElement(e),l.async=1,l.src=u,
+    n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})
+    (window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
+    ml('account', '2854716');
+</script>
+<!-- End MailerLite Universal -->
+<script type="module">
+import { logger, googleFormSink } from './js/logger.js';
+// MailerLite embedded-form ID (Forms > Embedded forms > your form); its group decides which list sign-ups join.
+const ML_ACCOUNT = '2854716', ML_FORM = '';
+const CARDS = [
+  { k: 'jt', img: 'swipe/jt.jpg', poster: true, name: 'Justin Timberlake', yes: 'Team JT', no: 'Not buying it' },
+  { k: 'britney', img: 'news/britney-2013.jpg', name: 'Britney Spears', q: 'Her memoir told the real story?', yes: 'Team Britney', no: 'Not convinced', credit: 'Photo: Wikimedia Commons, CC BY-SA 4.0' },
+  { k: 'janet', img: 'news/janet.jpg', name: 'Janet Jackson', q: 'Janet took the blame for the 2004 halftime show?', yes: 'Justice for Janet', no: 'Old news', credit: 'Photo: Wikimedia Commons, CC BY 3.0' },
+  { k: 'lance', img: 'news/lance.jpg', name: 'Lance Bass', q: 'JT ended *NSYNC, not Britney?', yes: 'Team Lance', no: 'Leave JT alone', credit: 'Photo: Wikimedia Commons, CC BY-SA 3.0' }
+];
+const $ = (id) => document.getElementById(id), app = $('app'), stack = $('stack');
+let picks = {}, idx = 0, cards = [];
+CARDS.forEach((c) => { const i = new Image(); i.src = c.img; });
+['swipe/nostalgia.jpg', 'swipe/standards.jpg'].forEach((s) => { const i = new Image(); i.src = s; });
+
+function build() {
+  stack.innerHTML = ''; picks = {}; idx = 0; $('dots').innerHTML = CARDS.map(() => '<span></span>').join('');
+  cards = CARDS.map((c, i) => {
+    const el = document.createElement('div'); el.className = c.poster ? 'card poster' : 'card'; el.style.backgroundImage = `url(${c.img})`; el.style.zIndex = CARDS.length - i;
+    el.innerHTML = (c.poster ? `<div class="bar"><b>JUSTIN TIMBERLAKE</b><small>← ${c.no} · ${c.yes} →</small></div><div class="hint l"></div><div class="hint r"></div>`
+      : `<div class="shade"></div><div class="info"><h2 class="H">${c.name}</h2><p>${c.q}</p></div>${c.credit ? `<div class="credit">${c.credit}</div>` : ''}`)
+      + `<div class="stamp yes H">${c.yes}</div><div class="stamp no H">${c.no}</div>`;
+    stack.append(el); drag(el, c); return el;
+  });
+  dots(); $('btns').style.opacity = 1;
+}
+const dots = () => [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= idx));
+const W = () => app.clientWidth;
+function setPose(el, dx, dy) {
+  el.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / W() * 18}deg)`;
+  const k = Math.min(1, Math.abs(dx) / (W() * 0.25));
+  el.querySelector('.stamp.yes').style.opacity = dx > 0 ? k : 0; el.querySelector('.stamp.no').style.opacity = dx < 0 ? k : 0;
+}
+function drag(el, c) {
+  let sx = 0, sy = 0, on = false, dx = 0, dy = 0;
+  el.addEventListener('pointerdown', (e) => { if (cards[idx] !== el) return; on = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; el.classList.remove('back'); el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (!on) return; dx = e.clientX - sx; dy = (e.clientY - sy) * 0.4; setPose(el, dx, dy); });
+  const up = (e) => { if (!on) return; on = false;
+    if (Math.abs(dx) > W() * 0.25) return decide(dx > 0);
+    if (Math.abs(dx) < 6 && c.poster && e.target.classList.contains('hint')) return decide(e.target.classList.contains('r'));
+    el.classList.add('back'); setPose(el, 0, 0); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+function decide(yes) {
+  const el = cards[idx], c = CARDS[idx]; if (!el) return;
+  picks[c.k] = yes; logger.event('swipe', { celeb: c.k, choice: yes ? c.yes : c.no });
+  el.classList.remove('back'); el.classList.add('fly'); setPose(el, (yes ? 1.6 : -1.6) * W(), 40); el.style.opacity = 0;
+  idx++; dots(); setTimeout(() => el.remove(), 500);
+  if (idx >= CARDS.length) setTimeout(result, 350);
+}
+$('bYes').onclick = () => decide(true); $('bNo').onclick = () => decide(false);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') decide(true); if (e.key === 'ArrowLeft') decide(false); });
+
+function result() {
+  $('btns').style.opacity = 0; const team = picks.jt;
+  const r = $('result'); r.style.backgroundImage = `url(swipe/${team ? 'nostalgia' : 'standards'}.jpg)`; r.classList.toggle('light', !!team); r.classList.add('on');
+  $('jTitle').textContent = team ? 'Team JT, meet your match' : 'Not buying it? Same.';
+  $('chips').innerHTML = CARDS.map((c) => `<span class="${picks[c.k] ? '' : 'no'}">${picks[c.k] ? c.yes : c.no}</span>`).join('');
+  logger.event('swipe_done', { stance: team ? 'team_jt' : 'not_buying_it' });
+}
+$('result').onclick = () => { $('result').classList.remove('on'); $('join').classList.add('on'); };
+const stanceText = () => CARDS.map((c) => (picks[c.k] ? c.yes : c.no)).join(', ');
+$('form').onsubmit = async (e) => {
+  e.preventDefault(); const email = $('email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('err').textContent = 'Please enter a valid email.'; return; }
+  $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Signing you up…';
+  const stance = picks.jt ? 'Team JT' : 'Not buying it';
+  if (ML_FORM) { const body = new URLSearchParams({ 'fields[email]': email, 'ml-submit': '1', anticsrf: 'true' });
+    try { await fetch(`https://assets.mailerlite.com/jsonp/${ML_ACCOUNT}/forms/${ML_FORM}/subscribe`, { method: 'POST', mode: 'no-cors', body }); } catch (err) {} }
+  googleFormSink('swipe_signup', { query: email, results: stance, where: 'swipe', stances: stanceText() }, { session: logger.session });
+  logger.event('sign_up', { method: 'swipe_email', stance });
+  $('join').classList.remove('on'); $('done').classList.add('on'); $('go').disabled = false; $('go').textContent = 'GET MY MATCHES ♥';
+};
+$('share').onclick = async () => { const d = { title: 'Swipe your stance', text: `I'm ${picks.jt ? 'Team JT' : 'not buying it'}. Are we a match?`, url: location.origin + location.pathname };
+  try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); $('share').textContent = 'Link copied!'; } } catch (e) {} };
+const again = () => { for (const s of ['result', 'join', 'done']) $(s).classList.remove('on'); build(); };
+$('again1').onclick = again; $('again2').onclick = again;
+build();
+</script>
+</body></html>
