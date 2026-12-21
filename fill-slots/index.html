@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>One-Click Offer Tool — WaveShops</title>
+  <meta name="description" content="Turn empty calendar hours into booked revenue in minutes." />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WB2CMJS79K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-WB2CMJS79K', {
+      page_title: 'One-Click Offer Tool',
+      page_path: '/fill-slots'
+    });
+  </script>
+  <style>
+    :root {
+      --g1: #F97316;
+      --g2: #EC4899;
+      --accent: #EA580C;
+      --ink: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--g1) 0%, var(--g2) 100%);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 999px;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    h1 {
+      color: #fff; font-size: clamp(32px, 8vw, 44px); font-weight: 900;
+      line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 14px;
+      text-shadow: 0 3px 16px rgba(0,0,0,0.16);
+    }
+    .sub {
+      color: rgba(255,255,255,0.94); font-size: 18px; line-height: 1.45;
+      font-weight: 500; margin-bottom: 20px;
+    }
+    .stat {
+      display: inline-block; background: rgba(15,23,42,0.28); color: #fef08a;
+      font-weight: 800; font-size: 14px; padding: 8px 14px; border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #fff; border-radius: 24px; padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(15,23,42,0.22); margin-bottom: 18px;
+    }
+    .card h2 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+    .step {
+      padding: 12px 14px; border-radius: 14px; background: #f8fafc;
+      margin-bottom: 10px; border: 1px solid #e2e8f0;
+    }
+    .step:last-child { margin-bottom: 0; }
+    .step strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 3px; }
+    .step span { font-size: 14px; color: var(--muted); line-height: 1.4; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      border: 1.5px solid #cbd5e1; background: #fff; color: var(--ink);
+      font-weight: 700; font-size: 13px; padding: 9px 13px; border-radius: 999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--accent); background: var(--accent); color: #fff;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1.5px solid #cbd5e1; font-size: 16px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; margin-top: 16px; padding: 15px 18px; border: 0; border-radius: 14px;
+      background: var(--accent); color: #fff; font-size: 17px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+    }
+    .btn:active { transform: scale(0.99); }
+    .thanks {
+      display: none; text-align: center; padding: 18px 8px;
+    }
+    .thanks h3 { font-size: 20px; color: #059669; margin-bottom: 6px; }
+    .thanks p { font-size: 15px; color: var(--muted); line-height: 1.45; }
+    footer {
+      text-align: center; color: rgba(255,255,255,0.82); font-size: 13px; margin-top: 12px;
+    }
+    footer a { color: #fff; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="pill"><span class="dot"></span>waveshops.com/fill-slots</div>
+    <h1>One-Click Offer Tool</h1>
+    <p class="sub">Turn empty calendar hours into booked revenue in minutes.</p>
+    <div class="stat">+$480 recovered from slow afternoons</div>
+
+    <section class="card" id="action-card">
+      <h2>Get early access &amp; next steps</h2>
+      <div class="chips" id="interest-chips">
+        <button type="button" class="chip active" data-action="Connect my calendar">Connect my calendar</button>
+        <button type="button" class="chip" data-action="See a 2-min demo">See a 2-min demo</button>
+        <button type="button" class="chip" data-action="Get early-bird pricing">Get early-bird pricing</button>
+      </div>
+      <form id="lead-form">
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" required placeholder="you@yourbusiness.com" autocomplete="email" />
+        <label for="biz">Business type (optional)</label>
+        <input id="biz" name="biz" type="text" placeholder="e.g. Barber, Massage, Fitness, Grooming" />
+        <button class="btn" type="submit">Fill your calendar &rarr;</button>
+      </form>
+      <div class="thanks" id="thanks-box">
+        <h3>You're on the list!</h3>
+        <p>We recorded your interest in <strong>One-Click Offer Tool</strong> and will reach out with your early-access link shortly.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <div class="step"><strong>1. Spots open slots automatically</strong><span>Detects dead Tuesday afternoons and last-minute cancellations.</span></div>
+      <div class="step"><strong>2. Suggests a smart offer</strong><span>Drafts a targeted flash offer with one big &#x27;Fill it&#x27; button.</span></div>
+      <div class="step"><strong>3. Texts your best past buyers</strong><span>Messages customers most likely to book — slots turn green fast.</span></div>
+    </section>
+
+    <footer>&copy; WaveShops &middot; <a href="https://waveshops.com">waveshops.com</a></footer>
+  </main>
+
+  <script>
+    const IDEA_SLUG = 'fill-slots';
+    let selectedAction = 'Connect my calendar';
+
+    document.querySelectorAll('#interest-chips .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#interest-chips .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAction = btn.dataset.action;
+        if (window.gtag) {
+          gtag('event', 'cta_click', {
+            idea_slug: IDEA_SLUG,
+            action_choice: selectedAction
+          });
+        }
+      });
+    });
+
+    document.getElementById('lead-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const biz = document.getElementById('biz').value.trim() || 'unspecified';
+      if (window.gtag) {
+        gtag('event', 'generate_lead', {
+          idea_slug: IDEA_SLUG,
+          action_choice: selectedAction,
+          business_type: biz
+        });
+      }
+      document.getElementById('lead-form').style.display = 'none';
+      document.getElementById('interest-chips').style.display = 'none';
+      document.getElementById('thanks-box').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
