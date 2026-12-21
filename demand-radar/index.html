@@ -154,9 +154,19 @@
       });
     });
 
+    const LEAD_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse';
+
     document.getElementById('lead-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const email = document.getElementById('email').value.trim();
       const biz = document.getElementById('biz').value.trim() || 'unspecified';
+      const body = new URLSearchParams();
+      body.append('entry.1089583856', '/demand-radar (Local Demand Radar)');
+      body.append('entry.541169971', email);
+      body.append('entry.344141900', selectedAction);
+      body.append('entry.2051276665', biz);
+      body.append('entry.2023649576', window.location.href);
+      fetch(LEAD_FORM_URL, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
       if (window.gtag) {
         gtag('event', 'generate_lead', {
           idea_slug: IDEA_SLUG,
