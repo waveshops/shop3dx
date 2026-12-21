@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>$1 AI Guide for Programmers — WaveShops</title>
+  <meta name="description" content="Battle-tested prompt patterns, debugging loops, test generation &amp; agent workflows to ship 3x faster — just $1." />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WB2CMJS79K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-WB2CMJS79K', {
+      page_title: '$1 AI Guide for Programmers',
+      page_path: '/ai-dev-guide'
+    });
+  </script>
+  <style>
+    :root {
+      --g1: #312E81;
+      --g2: #06B6D4;
+      --accent: #4F46E5;
+      --ink: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: #0b1120;
+      min-height: 100vh;
+      padding: 20px 16px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      max-height: 660px;
+      border-radius: 30px;
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--g1) 0%, var(--g2) 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.16);
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; background: rgba(255,255,255,0.12);
+      pointer-events: none; animation: floatOrb 6s ease-in-out infinite alternate;
+    }
+    .orb.o1 { width: 220px; height: 220px; top: -60px; left: -50px; }
+    .orb.o2 { width: 260px; height: 260px; bottom: -80px; right: -60px; animation-delay: -2.5s; }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(18px, 14px) scale(1.08); }
+    }
+    .bars {
+      position: absolute; top: 14px; left: 16px; right: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 5;
+    }
+    .bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.32); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: #fff; border-radius: 99px; }
+    .brand-pill {
+      position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; z-index: 5;
+    }
+    .slide {
+      position: absolute; inset: 0; padding: 84px 26px 68px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; opacity: 0; transform: translateX(36px) scale(0.97);
+      transition: opacity 0.35s ease, transform 0.38s cubic-bezier(.2,.8,.2,1);
+      pointer-events: none;
+    }
+    .slide.active {
+      opacity: 1; transform: translateX(0) scale(1); pointer-events: auto;
+    }
+    .kicker {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(15,23,42,0.34); color: #fef08a;
+      font-weight: 800; font-size: 12px; letter-spacing: 0.08em; margin-bottom: 16px;
+    }
+    .slide h2 {
+      color: #fff; font-size: clamp(28px, 7.5vw, 38px); font-weight: 900;
+      line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 14px;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.2);
+    }
+    .slide p {
+      color: rgba(255,255,255,0.94); font-size: 17px; line-height: 1.4; font-weight: 600;
+      max-width: 340px;
+    }
+    .price-badge {
+      margin-top: 22px; padding: 14px 26px; border-radius: 20px;
+      background: #fef08a; color: #0f172a; font-weight: 900; font-size: 20px;
+      box-shadow: 0 12px 28px rgba(15,23,42,0.28);
+      animation: popPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes popPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .bullet-list { width: 100%; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .bullet {
+      background: rgba(255,255,255,0.96); color: var(--ink);
+      padding: 13px 16px; border-radius: 16px; font-weight: 800; font-size: 15px;
+      text-align: left; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+    }
+    .chk {
+      width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px;
+    }
+    .metric-pill {
+      margin-top: 20px; padding: 12px 20px; border-radius: 16px;
+      background: rgba(255,255,255,0.95); color: var(--accent);
+      font-weight: 900; font-size: 16px; box-shadow: 0 10px 24px rgba(15,23,42,0.22);
+    }
+    .cta-preview {
+      margin-top: 20px; padding: 15px 32px; border-radius: 999px;
+      background: #fff; color: var(--accent); font-weight: 900; font-size: 19px;
+      box-shadow: 0 12px 28px rgba(15,23,42,0.28);
+      animation: popPulse 1.6s ease-in-out infinite;
+    }
+    .url-badge {
+      margin-top: 14px; padding: 8px 16px; border-radius: 999px;
+      background: rgba(15,23,42,0.82); border: 1.5px solid rgba(255,255,255,0.55);
+      color: #fff; font-weight: 800; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .url-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .stage-controls {
+      position: absolute; bottom: 14px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 6;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(15,23,42,0.45);
+      color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .card {
+      background: #fff; border-radius: 24px; padding: 22px 20px;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.3); margin-bottom: 16px;
+    }
+    .card h3 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      border: 1.5px solid #cbd5e1; background: #fff; color: var(--ink);
+      font-weight: 700; font-size: 13px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .chip.active, .chip:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1.5px solid #cbd5e1; font-size: 16px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; margin-top: 14px; padding: 15px 18px; border: 0; border-radius: 14px;
+      background: var(--accent); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+    }
+    .thanks { display: none; text-align: center; padding: 16px 8px; }
+    .thanks h4 { font-size: 20px; color: #059669; margin-bottom: 6px; }
+    .thanks p { font-size: 15px; color: var(--muted); line-height: 1.45; }
+    .step {
+      padding: 12px 14px; border-radius: 14px; background: #f8fafc;
+      margin-bottom: 10px; border: 1px solid #e2e8f0;
+    }
+    .step:last-child { margin-bottom: 0; }
+    .step strong { display: block; font-size: 15px; margin-bottom: 3px; }
+    .step span { font-size: 14px; color: var(--muted); line-height: 1.4; }
+    footer { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 10px; }
+    footer a { color: #e2e8f0; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="stage-shell" id="ad-stage" aria-label="Animated ad preview">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="bars">
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+      </div>
+      <div class="brand-pill">$1 AI Guide for Programmers</div>
+
+      <div class="slide active"><div class="kicker">ONLY $1 • FOR DEVS</div><h2>Still pasting errors into chat?</h2><p>There&#x27;s a much faster engineering workflow.</p><div class="price-badge">$1 AI Guide for Programmers</div></div>
+      <div class="slide"><div class="kicker">PRODUCTION WORKFLOWS</div><h2>Ship cleaner code, faster:</h2><div class="bullet-list"><div class="bullet"><span class="chk">&#10003;</span><span>Context-packed root-cause debugging</span></div><div class="bullet"><span class="chk">&#10003;</span><span>Safe multi-file refactors &amp; unit tests</span></div><div class="bullet"><span class="chk">&#10003;</span><span>Agentic repo, CLI &amp; PR review loops</span></div></div></div>
+      <div class="slide"><div class="kicker">3.2x VELOCITY</div><h2>From stuck to merged PR in minutes</h2><p>Templates built for Claude, GPT, Cursor &amp; Copilot.</p><div class="metric-pill">40+ engineering prompt patterns</div></div>
+      <div class="slide"><div class="kicker">INSTANT ACCESS</div><h2>The $1 AI Guide for Programmers.</h2><div class="cta-preview">Get it for $1 →</div><div class="url-badge"><span class="url-dot"></span>waveshops.com/ai-dev-guide</div></div>
+
+      <div class="stage-controls">
+        <button type="button" class="ctrl-btn" id="toggle-play">Pause</button>
+        <button type="button" class="ctrl-btn" id="next-slide">Next slide &rarr;</button>
+      </div>
+    </section>
+
+    <section class="card" id="signup-card">
+      <h3>Get the $1 AI Guide for Programmers</h3>
+      <div class="chips" id="interest-chips">
+        <button type="button" class="chip active" data-action="Get the $1 Dev Guide">Get the $1 Dev Guide</button>
+        <button type="button" class="chip" data-action="Send me a sample chapter">Send me a sample chapter</button>
+        <button type="button" class="chip" data-action="Team / bulk license">Team / bulk license</button>
+      </div>
+      <form id="lead-form">
+        <label for="email">Email to receive your $1 guide link</label>
+        <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+        <label for="biz">Primary stack or editor (optional)</label>
+        <input id="biz" name="biz" type="text" placeholder="e.g. TypeScript / Python / Cursor / Claude Code" />
+        <button class="btn" type="submit">Get it for $1 &rarr;</button>
+      </form>
+      <div class="thanks" id="thanks-box">
+        <h4>You're in!</h4>
+        <p>We recorded your request for the <strong>$1 AI Guide for Programmers</strong> and will send your $1 download link shortly.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>What's inside for $1</h3>
+      <div class="step"><strong>1. Debugging &amp; Context Blueprints</strong><span>Exact prompt structures that feed stack traces, diffs, and constraints for one-shot fixes.</span></div>
+      <div class="step"><strong>2. Test-Driven AI Loops</strong><span>Generate edge-case test suites, mocks, and regression checks before touching production code.</span></div>
+      <div class="step"><strong>3. Agent &amp; Repo Automation</strong><span>Rules files, PR review prompts, and guardrails to keep AI-written code clean and maintainable.</span></div>
+    </section>
+
+    <footer>&copy; WaveShops &middot; <a href="https://waveshops.com">waveshops.com</a></footer>
+  </main>
+
+  <script>
+    const IDEA_SLUG = 'ai-dev-guide';
+    const PAGE_LABEL = '/ai-dev-guide ($1 AI Guide for Programmers)';
+    const LEAD_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse';
+    let selectedAction = 'Get the $1 Dev Guide';
+
+    // Animated 4-slide ad loop (3.3s per slide = 13.2s loop)
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const fills = Array.from(document.querySelectorAll('.bar-fill'));
+    const SLIDE_MS = 3300;
+    let cur = 0, elapsed = 0, playing = true, lastTs = performance.now();
+
+    function showSlide(i) {
+      cur = (i + slides.length) % slides.length;
+      elapsed = 0;
+      slides.forEach((el, idx) => el.classList.toggle('active', idx === cur));
+      fills.forEach((el, idx) => { el.style.width = idx < cur ? '100%' : '0%'; });
+    }
+    showSlide(0);
+
+    function tick(now) {
+      const dt = now - lastTs;
+      lastTs = now;
+      if (playing) {
+        elapsed += dt;
+        const pct = Math.min(100, (elapsed / SLIDE_MS) * 100);
+        fills[cur].style.width = pct + '%';
+        if (elapsed >= SLIDE_MS) showSlide(cur + 1);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    document.getElementById('toggle-play').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    });
+    document.getElementById('next-slide').addEventListener('click', (e) => {
+      e.stopPropagation();
+      showSlide(cur + 1);
+    });
+    document.getElementById('ad-stage').addEventListener('click', () => {
+      document.getElementById('signup-card').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('#interest-chips .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#interest-chips .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAction = btn.dataset.action;
+        if (window.gtag) {
+          gtag('event', 'cta_click', { idea_slug: IDEA_SLUG, action_choice: selectedAction });
+        }
+      });
+    });
+
+    document.getElementById('lead-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const biz = document.getElementById('biz').value.trim() || 'unspecified';
+      const body = new URLSearchParams();
+      body.append('entry.1089583856', PAGE_LABEL);
+      body.append('entry.541169971', email);
+      body.append('entry.344141900', selectedAction);
+      body.append('entry.2051276665', biz);
+      body.append('entry.2023649576', window.location.href);
+      fetch(LEAD_FORM_URL, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
+      if (window.gtag) {
+        gtag('event', 'generate_lead', {
+          idea_slug: IDEA_SLUG,
+          action_choice: selectedAction,
+          business_type: biz
+        });
+      }
+      document.getElementById('lead-form').style.display = 'none';
+      document.getElementById('interest-chips').style.display = 'none';
+      document.getElementById('thanks-box').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
