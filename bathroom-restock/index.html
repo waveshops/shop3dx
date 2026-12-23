@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bathroom Restock Kit — WaveShops</title>
+  <meta name="description" content="Restock your entire bathroom with matching essentials in one box. Save time, money, and effort." />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WB2CMJS79K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-WB2CMJS79K', {
+      page_title: 'Bathroom Restock Kit',
+      page_path: '/bathroom-restock'
+    });
+  </script>
+  <style>
+    :root {
+      --g1: #d6703e;
+      --g2: #7e543e;
+      --accent: #9a3412;
+      --ink: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: #1c1613;
+      min-height: 100vh;
+      padding: 20px 16px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 14;
+      max-height: 660px;
+      border-radius: 30px;
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--g1) 0%, var(--g2) 100%);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.48), 0 0 0 1px rgba(255,255,255,0.16);
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bars {
+      position: absolute; top: 14px; left: 16px; right: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 5;
+    }
+    .bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.32); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: #fff; border-radius: 99px; }
+    .brand-pill {
+      position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; z-index: 5;
+    }
+    .slide {
+      position: absolute; inset: 0; padding: 76px 22px 64px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; opacity: 0; transform: translateX(36px) scale(0.97);
+      transition: opacity 0.35s ease, transform 0.38s cubic-bezier(.2,.8,.2,1);
+      pointer-events: none;
+    }
+    .slide.active { opacity: 1; transform: translateX(0) scale(1); pointer-events: auto; }
+    .slide h2 {
+      color: #fff; font-size: clamp(26px, 7vw, 35px); font-weight: 900;
+      line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 14px;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.22);
+    }
+    .photo-frame {
+      width: 100%; border-radius: 20px; overflow: hidden;
+      border: 4px solid #fff; box-shadow: 0 16px 36px rgba(15,23,42,0.3);
+      margin-bottom: 14px;
+    }
+    .photo-frame img {
+      display: block; width: 100%; height: auto;
+      animation: kenBurns 7s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1.0); }
+      to { transform: scale(1.09); }
+    }
+    .gold-pill {
+      padding: 10px 18px; border-radius: 999px; background: #fef08a; color: #0f172a;
+      font-weight: 900; font-size: 14px; box-shadow: 0 10px 24px rgba(15,23,42,0.22);
+    }
+    .bullet-list { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+    .bullet {
+      background: rgba(255,255,255,0.96); color: var(--ink);
+      padding: 11px 14px; border-radius: 15px; font-weight: 800; font-size: 14px;
+      text-align: left; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+    }
+    .chk {
+      width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px;
+    }
+    .cta-preview {
+      margin-top: 10px; padding: 14px 30px; border-radius: 999px;
+      background: #fff; color: var(--accent); font-weight: 900; font-size: 18px;
+      box-shadow: 0 12px 28px rgba(15,23,42,0.28);
+    }
+    .url-badge {
+      margin-top: 12px; padding: 8px 16px; border-radius: 999px;
+      background: rgba(15,23,42,0.82); border: 1.5px solid rgba(255,255,255,0.55);
+      color: #fff; font-weight: 800; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .url-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .stage-controls {
+      position: absolute; bottom: 14px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; z-index: 6;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(15,23,42,0.45);
+      color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .card {
+      background: #fff; border-radius: 24px; padding: 22px 20px;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.3); margin-bottom: 16px;
+    }
+    .card h3 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      border: 1.5px solid #cbd5e1; background: #fff; color: var(--ink);
+      font-weight: 700; font-size: 13px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .chip.active, .chip:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1.5px solid #cbd5e1; font-size: 16px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; margin-top: 14px; padding: 15px 18px; border: 0; border-radius: 14px;
+      background: var(--accent); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+    }
+    .thanks { display: none; text-align: center; padding: 16px 8px; }
+    .thanks h4 { font-size: 20px; color: #059669; margin-bottom: 6px; }
+    .thanks p { font-size: 15px; color: var(--muted); line-height: 1.45; }
+    .step {
+      padding: 12px 14px; border-radius: 14px; background: #faf7f5;
+      margin-bottom: 10px; border: 1px solid #e7e0da;
+    }
+    .step:last-child { margin-bottom: 0; }
+    .step strong { display: block; font-size: 15px; margin-bottom: 3px; }
+    .step span { font-size: 14px; color: var(--muted); line-height: 1.4; }
+    footer { text-align: center; color: #a8a29e; font-size: 13px; margin-top: 10px; }
+    footer a { color: #f5f5f4; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="stage-shell" id="ad-stage" aria-label="Animated bathroom restock ad">
+      <div class="bars">
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+        <div class="bar"><div class="bar-fill"></div></div>
+      </div>
+      <div class="brand-pill">Bathroom Restock Kit</div>
+
+      <div class="slide active">
+        <h2>Stop buying 15<br/>mismatched bottles.</h2>
+        <div class="photo-frame"><img src="kit.jpg" alt="Matching minimalist whole-bathroom restock kit" /></div>
+        <div class="gold-pill">1 box. Whole bathroom. All matching.</div>
+      </div>
+
+      <div class="slide">
+        <h2>Everything matches.<br/>Nothing forgotten.</h2>
+        <div class="photo-frame"><img src="kit.jpg" alt="Matching bathroom essentials flat lay" /></div>
+        <div class="bullet-list">
+          <div class="bullet"><span class="chk">&#10003;</span><span>Bath &amp; Shower Matte Trio</span></div>
+          <div class="bullet"><span class="chk">&#10003;</span><span>Oral Care, Bamboo Brushes &amp; Grooming</span></div>
+          <div class="bullet"><span class="chk">&#10003;</span><span>Paper, Cotton Swabs &amp; First Aid Tin</span></div>
+        </div>
+      </div>
+
+      <div class="slide">
+        <h2>One click.<br/>Zero store runs.</h2>
+        <div class="bullet-list">
+          <div class="bullet"><span class="chk">&#10003;</span><span>Save Time — restock everything in 30 sec</span></div>
+          <div class="bullet"><span class="chk">&#10003;</span><span>Save Money — bundle price beats 15 buys</span></div>
+          <div class="bullet"><span class="chk">&#10003;</span><span>Save Effort — easy 1-tap reorder anytime</span></div>
+        </div>
+      </div>
+
+      <div class="slide">
+        <div class="photo-frame" style="max-width: 86%;"><img src="kit.jpg" alt="Whole-bathroom restock kit" /></div>
+        <h2>Your whole bathroom,<br/>restocked easily.</h2>
+        <div class="cta-preview">Shop the kit &rarr;</div>
+        <div class="url-badge"><span class="url-dot"></span>waveshops.com/bathroom-restock</div>
+      </div>
+
+      <div class="stage-controls">
+        <button type="button" class="ctrl-btn" id="toggle-play">Pause</button>
+        <button type="button" class="ctrl-btn" id="next-slide">Next slide &rarr;</button>
+      </div>
+    </section>
+
+    <section class="card" id="signup-card">
+      <h3>Reserve your matching Bathroom Restock Kit</h3>
+      <div class="chips" id="interest-chips">
+        <button type="button" class="chip active" data-action="Order 1-time kit">1-time kit</button>
+        <button type="button" class="chip" data-action="Auto-restock bundle">Auto-restock bundle</button>
+        <button type="button" class="chip" data-action="Guest bath / Airbnb pack">Airbnb / multi-bath</button>
+      </div>
+      <form id="lead-form">
+        <label for="email">Email for launch discount &amp; order link</label>
+        <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+        <label for="biz">How many bathrooms? (optional)</label>
+        <input id="biz" name="biz" type="text" placeholder="e.g. 1 bathroom, 2 bathrooms, 4-unit Airbnb" />
+        <button class="btn" type="submit">Shop the kit &rarr;</button>
+      </form>
+      <div class="thanks" id="thanks-box">
+        <h4>You're on the list!</h4>
+        <p>We saved your spot for the <strong>Bathroom Restock Kit</strong> and will email your bundle link shortly.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>What's inside the matching box</h3>
+      <div class="step"><strong>1. Shower &amp; Sink Trio</strong><span>Matching matte beige hand soap, shampoo, conditioner, and body wash dispensers.</span></div>
+      <div class="step"><strong>2. Oral Care &amp; Grooming</strong><span>Bamboo toothbrushes + fluted cup, toothpaste, floss, mouthwash, bamboo razor, shave foam, deodorant &amp; moisturizer.</span></div>
+      <div class="step"><strong>3. Paper &amp; Daily Essentials</strong><span>Toilet paper rolls, minimalist tissue box, glass jar with cotton rounds &amp; swabs, trash liners, first-aid tin &amp; bandages.</span></div>
+    </section>
+
+    <footer>&copy; WaveShops &middot; <a href="https://waveshops.com">waveshops.com</a></footer>
+  </main>
+
+  <script>
+    const IDEA_SLUG = 'bathroom-restock';
+    const PAGE_LABEL = '/bathroom-restock (Bathroom Restock Kit)';
+    const LEAD_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse';
+    let selectedAction = 'Order 1-time kit';
+
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const fills = Array.from(document.querySelectorAll('.bar-fill'));
+    const SLIDE_MS = 3400;
+    let cur = 0, elapsed = 0, playing = true, lastTs = performance.now();
+
+    function showSlide(i) {
+      cur = (i + slides.length) % slides.length;
+      elapsed = 0;
+      slides.forEach((el, idx) => el.classList.toggle('active', idx === cur));
+      fills.forEach((el, idx) => { el.style.width = idx < cur ? '100%' : '0%'; });
+    }
+    showSlide(0);
+
+    function tick(now) {
+      const dt = now - lastTs;
+      lastTs = now;
+      if (playing) {
+        elapsed += dt;
+        fills[cur].style.width = Math.min(100, (elapsed / SLIDE_MS) * 100) + '%';
+        if (elapsed >= SLIDE_MS) showSlide(cur + 1);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    document.getElementById('toggle-play').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    });
+    document.getElementById('next-slide').addEventListener('click', (e) => {
+      e.stopPropagation();
+      showSlide(cur + 1);
+    });
+    document.getElementById('ad-stage').addEventListener('click', () => {
+      document.getElementById('signup-card').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('#interest-chips .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#interest-chips .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedAction = btn.dataset.action;
+        if (window.gtag) {
+          gtag('event', 'cta_click', { idea_slug: IDEA_SLUG, action_choice: selectedAction });
+        }
+      });
+    });
+
+    document.getElementById('lead-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const biz = document.getElementById('biz').value.trim() || 'unspecified';
+      const body = new URLSearchParams();
+      body.append('entry.1089583856', PAGE_LABEL);
+      body.append('entry.541169971', email);
+      body.append('entry.344141900', selectedAction);
+      body.append('entry.2051276665', biz);
+      body.append('entry.2023649576', window.location.href);
+      fetch(LEAD_FORM_URL, { method: 'POST', mode: 'no-cors', body, keepalive: true }).catch(() => {});
+      if (window.gtag) {
+        gtag('event', 'generate_lead', {
+          idea_slug: IDEA_SLUG,
+          action_choice: selectedAction,
+          business_type: biz
+        });
+      }
+      document.getElementById('lead-form').style.display = 'none';
+      document.getElementById('interest-chips').style.display = 'none';
+      document.getElementById('thanks-box').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
