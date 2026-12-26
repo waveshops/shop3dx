@@ -41,7 +41,7 @@ footer{font-size:13px;color:#5b5548;text-align:center}footer a{color:inherit}
 <div class="cap top" data-cap="1"><div class="d s">From 0 followers<br>to your <span class="y">first payday</span></div></div>
 <div class="cap low" data-cap="1"><div class="t"><i id="prog"></i></div><div class="d">Hooks. Scripts. 7 ways to get paid.</div></div>
 <div class="cap top" data-cap="2"><div class="d">One book.<br><span class="y">90 days.</span></div></div>
-<div class="cap endc" data-cap="2"><a class="btn" href="#get">Get the book</a><p>8.5 × 11 in · full color · write-in pages</p><div class="url"><img src="qr.svg" alt=""><div><div class="d">Get the book</div><span>waveshops.com/tiktok-book</span></div></div></div>
+<div class="cap endc" data-cap="2"><a class="btn" href="https://www.etsy.com/listing/4649001906/coloring-book">Get it on Etsy</a><p>8.5 × 11 in · full color · write-in pages</p><div class="url"><img src="qr.svg?v=2" alt=""><div><div class="d">Get it on Etsy</div><span>etsy.com/listing/4649001906</span></div></div></div>
 </div>
 <main>
 <section><h2>Post today.<br><b>Get paid sooner.</b></h2><p>Skip the two-hour videos. You can finish this book on a lunch break. Each step gives you one idea, a picture and one thing to do now.</p></section>
@@ -52,11 +52,11 @@ footer{font-size:13px;color:#5b5548;text-align:center}footer a{color:inherit}
 <footer>Independent guide. Not made or endorsed by TikTok.<br>&copy; WaveShops · <a href="https://waveshops.com">waveshops.com</a></footer>
 </main>
 <script>
-// Paste the Shopify product link here when it is live; every "Get the book" button then goes straight to it.
-const BUY_URL='';
+// Product link for every "Get the book" button. Empty = show the email form instead.
+const BUY_URL='https://www.etsy.com/listing/4649001906/coloring-book';
 const log=(n,p)=>window.gtag&&gtag('event',n,{idea_slug:'tiktok-book',...p});
-const hero=document.querySelector('.endc .btn');hero.addEventListener('click',()=>log('cta_click',{action_choice:'Get the book'}));
-if(BUY_URL){hero.href=BUY_URL;const a=document.createElement('a');a.className='btn';a.href=BUY_URL;a.textContent='Buy it now';a.onclick=()=>log('buy_click',{});document.getElementById('offer').replaceChildren(a)}
+const hero=document.querySelector('.endc .btn');hero.addEventListener('click',()=>log('cta_click',{action_choice:'Buy on Etsy'}));
+if(BUY_URL){hero.href=BUY_URL;const a=document.createElement('a');a.className='btn';a.href=BUY_URL;a.textContent='Buy it on Etsy';a.onclick=()=>log('buy_click',{});const o=document.getElementById('offer');o.innerHTML='<p style="margin-bottom:18px">Printed to order. Checkout and shipping are handled on Etsy.</p>';o.append(a)}
 else document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const b=new URLSearchParams({'entry.1089583856':'/tiktok-book (Monetize TikTok book)','entry.541169971':document.getElementById('em').value.trim(),'entry.344141900':'Get the book','entry.2051276665':'unspecified','entry.2023649576':location.href});
 fetch('https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse',{method:'POST',mode:'no-cors',body:b,keepalive:true}).then(()=>{log('generate_lead',{action_choice:'Get the book'});document.getElementById('offer').hidden=true;document.getElementById('ok').hidden=false}).catch(()=>alert('That did not send. Please try again.'))});
 </script>
