@@ -709,7 +709,7 @@ const startTour = () => {
 tourBtn.addEventListener('click', (e) => { e.stopPropagation(); if (tour) stopTour(); else startTour(); });
 const look = new THREE.Vector3(), pos = new THREE.Vector3();
 const tourStep = (dt) => {
-  const k = tour.k; if (k >= tour.P.length - 1) { stopTour(); return; }
+  const k = tour.k; if (k >= tour.P.length - 1) { tourDone = true; stopTour(); return; }
   const st = tour.S[k + 1], seg = st.d || clamp(tour.P[k].distanceTo(tour.P[k + 1]) / 9, 1.3, 3.5); tour.t += dt;
   if (st.act && !tour.acted && tour.t > seg) { tour.acted = true; openBag(BK[st.act], true); }
   if (tour.t > seg + (st.h ?? 0.35)) { tour.t = 0; tour.k++; if (tour.acted) { tour.acted = false; bkClose(); } return; }
@@ -719,9 +719,9 @@ const tourStep = (dt) => {
 };
 
 // ---------- loop ----------
-const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+let simT = 0, tourDone = false;
+const update = (dt) => {
+  simT += dt; const t = simT;
   if (tour) tourStep(dt); else if (!bkOpen) { step(dt); const ty = floorY(me.x, me.z) + EYE; camY = camY == null ? ty : camY + (ty - camY) * Math.min(1, dt * 8); camera.position.set(me.x, camY, me.z); camera.rotation.set(me.pitch, me.yaw, 0); }
   TIME.value = t; tickLake(t, dt); tickGondolas(t, dt);
   wheel.rotation.z = t * 0.05; cabins.forEach((c) => { c.rotation.z = -wheel.rotation.z; }); rimM.color.setHSL((t * 0.04) % 1, 0.85, 0.62);
@@ -730,8 +730,19 @@ renderer.setAnimationLoop(() => {
   for (const c of cars) { c.g.position.x += c.dir * c.v * dt; if (c.g.position.x > 150) c.g.position.x = -150; if (c.g.position.x < -150) c.g.position.x = 150; }
   blinkers.forEach((b, i) => { b.material.opacity = Math.sin(t * 2.4 + i) > 0.3 ? 1 : 0.08; });
   halos.forEach((h, i) => { h.material.opacity = 0.35 + 0.3 * Math.sin(t * 2.2 + i); });
-  renderer.render(scene, camera);
-});
+};
+if (q.has('capture')) {
+  document.head.insertAdjacentHTML('beforeend', '<style>#joy,#hint,#tour{display:none!important}</style>');
+  update(0); renderer.render(scene, camera);
+  setTimeout(() => {
+    window.__startTour = () => { tourDone = false; startTour(); };
+    window.__skip = (dt, n) => { for (let i = 0; i < n; i++) update(dt); return tour ? tour.k : -1; };
+    window.__advance = (dt, n = 1) => { for (let i = 0; i < n; i++) update(dt); renderer.render(scene, camera); return tourDone; };
+  }, 2500);
+} else {
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => { update(Math.min(clock.getDelta(), 0.05)); renderer.render(scene, camera); });
+}
 logger.event('shop_loaded', { page: 'city', load_ms: Math.round(performance.now()) });
 const hint = document.getElementById('hint'); setTimeout(() => { hint.style.opacity = '0'; }, 8000);
 { const st = stops.find((s) => s.at && s.at === q.get('at')); if (st) { const [x, z, py = EYE] = st.p, [lx, ly, lz] = st.l; me.x = x; me.z = z; me.lv = py > 30 ? 1 : 0; me.yaw = Math.atan2(-(lx - x), -(lz - z)); me.pitch = Math.atan2(ly - py, Math.hypot(lx - x, lz - z)); } }
