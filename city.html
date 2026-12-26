@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Wave City · luxury after dark</title>
+<meta name="description" content="Walk a city at night, step into the trunk tower and the fountain atelier, and shop black Coach bags on Amazon.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05060d;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#c{display:block;width:100%;height:100%}
+.lux{font-family:"Didot","Bodoni 72","Playfair Display",Georgia,serif;background:rgba(10,9,14,.72);color:#f3e3bd;border:1px solid #c9a45c;border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#title{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));padding:7px 14px;font-size:21px;letter-spacing:4px}
+#title small{display:block;font-size:11px;letter-spacing:1.5px;color:#cbb88f}
+#tour{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));padding:9px 16px;font-size:16px;letter-spacing:1px;cursor:pointer}
+#joy{position:absolute;left:22px;bottom:max(26px,env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:44px;height:44px;border-radius:50%;background:#c9a45c;pointer-events:none}
+#hint{position:absolute;left:50%;bottom:max(40px,env(safe-area-inset-bottom));transform:translateX(-30%);padding:7px 12px;font-size:13px;transition:opacity 1s;pointer-events:none;max-width:56vw}
+#bk{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:20}
+#bk .lux{width:min(86vw,340px);padding:16px;text-align:center;background:rgba(14,12,18,.94)}
+#bkImg{width:200px;max-height:220px;object-fit:contain;background:#f6f4f0;border-radius:8px;padding:8px}
+#bkT{font-size:19px;margin:10px 0 2px}#bkP{font-size:15px;color:#cbb88f;margin-bottom:10px}
+#bk button{display:block;width:100%;margin:6px 0;padding:11px;font:600 16px system-ui,sans-serif;cursor:pointer;border-radius:10px;border:1px solid #c9a45c;background:#14121a;color:#f3e3bd}
+#bkBuy{background:#ffd814!important;color:#111!important;border-color:#e0b800!important}
+#bk small{display:block;font:10px system-ui,sans-serif;color:#9a9080;margin-top:4px}
+</style>
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js", "./js/ad.js": "./js/ad.js?v=479995e", "./js/ad2.js": "./js/ad2.js?v=479995e", "./js/ad3.js": "./js/ad3.js?v=479995e", "./js/assets.js": "./js/assets.js?v=479995e", "./js/book.js": "./js/book.js?v=479995e", "./js/books.js": "./js/books.js?v=479995e", "./js/cafe2d.js": "./js/cafe2d.js?v=479995e", "./js/cafescene.js": "./js/cafescene.js?v=479995e", "./js/city.js": "./js/city.js?v=479995e", "./js/flora.js": "./js/flora.js?v=479995e", "./js/frame.js": "./js/frame.js?v=479995e", "./js/fx.js": "./js/fx.js?v=479995e", "./js/games.js": "./js/games.js?v=479995e", "./js/houses.js": "./js/houses.js?v=479995e", "./js/logger.js": "./js/logger.js?v=479995e", "./js/main.js": "./js/main.js?v=479995e", "./js/modelviews.js": "./js/modelviews.js?v=479995e", "./js/music.js": "./js/music.js?v=479995e", "./js/outline.js": "./js/outline.js?v=479995e", "./js/products.js": "./js/products.js?v=479995e", "./js/progress.js": "./js/progress.js?v=479995e", "./js/ridges.js": "./js/ridges.js?v=479995e", "./js/scanned.js": "./js/scanned.js?v=479995e", "./js/site.js": "./js/site.js?v=479995e", "./js/stage.js": "./js/stage.js?v=479995e", "./js/standup.js": "./js/standup.js?v=479995e", "./js/teddy.js": "./js/teddy.js?v=479995e", "./js/tour.js": "./js/tour.js?v=479995e", "./js/warm.js": "./js/warm.js?v=479995e", "./js/world.js": "./js/world.js?v=479995e", "./js/xmasshow.js": "./js/xmasshow.js?v=479995e"}}</script>
+</head><body><canvas id="c"></canvas>
+<div id="title" class="lux">WAVE CITY<small>luxury after dark · the black bag edit</small></div>
+<button id="tour" class="lux">&#9654; Tour</button>
+<div id="joy" class="lux"><div id="knob"></div></div>
+<div id="hint" class="lux">Drag to look · stick or arrow keys to walk · tap a bag to shop</div>
+<div id="bk"><div class="lux"><img id="bkImg" alt=""><div id="bkT"></div><div id="bkP"></div><button id="bkBuy">Buy on Amazon</button><button id="bkX">Keep browsing</button><small>As an Amazon Associate I earn from qualifying purchases. Prices change on Amazon.</small></div></div>
+<script type="module" src="./js/city.js?v=479995e"></script>
+</body></html>
