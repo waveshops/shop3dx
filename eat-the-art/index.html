@@ -30,12 +30,12 @@ ul{list-style:none}li{padding:7px 0 7px 32px;position:relative}li:before{content
 .buy{background:var(--k);color:#fff;border-radius:22px;padding:28px 20px}.buy h2{margin-bottom:8px}.buy label{display:block;font-weight:600;margin:16px 0 6px}.buy input{width:100%;font-size:18px;padding:14px;border-radius:12px;border:2px solid #fff;margin-bottom:16px}.buy .btn{width:100%}.buy small{display:block;margin-top:18px;opacity:.75}
 footer{font-size:13px;color:#5b5548;text-align:center}footer a{color:inherit}
 @media(min-width:700px){#stage{width:440px;height:min(94vh,956px);margin:20px auto 0;border-radius:28px}}
-.capture #stage{width:100vw;height:100vh;max-height:none;margin:0;border-radius:0}.capture #replay,.capture main,.capture .endc .btn,.capture .endc p{display:none}.capture .cap{transition:none}
+.capture #stage{width:100vw;height:100vh;max-height:none;margin:0;border-radius:0}.capture #replay,.capture main,.capture .endc .btn,.capture .endc p{display:none}.capture .cap{transition:none}#stage.pop .top,#stage.pop .low .t{opacity:0}
 .capture .url{display:flex;align-items:center;gap:4cqw;background:#fff;color:var(--k);border-radius:18px;padding:3cqw;width:88%;margin:0 auto;text-align:left}.capture .url img{width:24cqw;height:24cqw;display:block}.capture .url .d{font-size:8cqw;margin-bottom:1cqw}.capture .url span{font-size:3.15cqw;white-space:nowrap;font-weight:700;color:#D81E5B}.capture .endc{bottom:8%}
 </style>
 <script>if(/[?&]capture\b/.test(location.search))document.documentElement.classList.add('capture')</script>
 </head><body>
-<div id="stage"><canvas id="c" role="img" aria-label="A book flies off an empty shelf and flips through its pages"></canvas>
+<div id="stage" data-pop="8-23" data-popx=".5,.5,.5,.52,.48,.48,.53,.54,.56,.5,.5,.5,.42,.49,.5,.5"><canvas id="c" role="img" aria-label="A book flies off an empty shelf and flips through its pages"></canvas>
 <button id="replay">&#8635; Replay</button>
 <div class="cap top" data-cap="0"><h1 class="d s">Play with dinner.<br><span class="y">Then eat it.</span></h1></div>
 <div class="cap top" data-cap="1"><div class="d s">Can’t draw?<br><span class="y">Slice a pepper.</span></div></div>
@@ -63,5 +63,5 @@ if(BUY_URL){hero.href=BUY_URL;const a=document.createElement('a');a.className='b
 else document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const b=new URLSearchParams({'entry.1089583856':'/eat-the-art (Eat the Art book)','entry.541169971':document.getElementById('em').value.trim(),'entry.344141900':'Get the book','entry.2051276665':'unspecified','entry.2023649576':location.href});
 fetch('https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse',{method:'POST',mode:'no-cors',body:b,keepalive:true}).then(()=>{log('generate_lead',{action_choice:'Get the book'});document.getElementById('offer').hidden=true;document.getElementById('ok').hidden=false}).catch(()=>alert('That did not send. Please try again.'))});
 </script>
-<script type="module" src="../js/bookad.js?v=1"></script>
+<script type="module" src="../js/bookad.js?v=2"></script>
 </body></html>

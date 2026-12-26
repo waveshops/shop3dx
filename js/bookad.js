@@ -1,11 +1,16 @@
 // Book ad: the Restock Set's shelf, emptied, holding one book. The book flies to the centre, opens and shows each page for 1/3 second.
-// Used by tiktok-book/index.html. ?capture = frame-stepped for tools/record_tour.py.
+// #stage data-pop="8-23" lifts each of those pages' top photo (photos/NN.jpg, data-popx = horizontal focus 0-1) out to near full screen, then flicks it away.
+// Used by the book pages. ?capture = frame-stepped for tools/record_tour.py.
 import * as THREE from 'three';
 
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 const stage = document.getElementById('stage'), canvas = document.getElementById('c');
 const N = 26, PAGE_S = 1 / 3, TURN_S = 0.26;
-const T_FLY = 1, FLY_S = 1, T_OPEN = 8 / 3, T_CLOSE = T_OPEN + (N - 1) * PAGE_S, CLOSE_S = 0.6, T_END = T_CLOSE + 4;
+const POP_S = 5 / 6, T_FLY = 1, FLY_S = 1, T_OPEN = 8 / 3, CLOSE_S = 0.6;
+const [POP_A, POP_B] = (stage.dataset.pop || '0-0').split('-').map((x) => x - 1), POPX = (stage.dataset.popx || '').split(',').map(Number);
+const isPop = (i) => POP_A > 0 && i >= POP_A && i <= POP_B;
+const TURN = [T_OPEN]; for (let i = 1; i < N; i++) TURN.push(TURN[i - 1] + (isPop(i) ? POP_S : PAGE_S));
+const T_CLOSE = TURN[N - 1], T_END = T_CLOSE + 4;
 const W = () => stage.clientWidth, H = () => stage.clientHeight;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (k) => k * k * (3 - 2 * k), V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -40,7 +45,8 @@ const sl = new THREE.SpotLight(0xffe2b0, 6, 8, 0.5, 0.6); sl.position.set(0, 3.4
 // ---------- the book: origin at the spine, pages run to +x ----------
 const PH = 0.385, PW = PH * 8.5 / 11, BT = 0.007, SEG = 14, GAP = 0.0011;
 const loader = new THREE.TextureLoader();
-const page = (i) => new Promise((ok) => loader.load(`./pages/${String(i + 1).padStart(2, '0')}.jpg`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+const image = (url) => new Promise((ok) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+const page = (i) => image(`./pages/${String(i + 1).padStart(2, '0')}.jpg`);
 const book = new THREE.Group(); scene.add(book);
 const block = new THREE.Mesh(new THREE.BoxGeometry(PW - 0.002, PH - 0.003, BT), flat({ color: 0xe9e4d8 })); block.position.set(PW / 2, 0, -BT / 2 - GAP * 3); book.add(block);
 const leaves = [];
@@ -57,6 +63,25 @@ const bend = (L, p, z0) => {
 const dim = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), flat({ color: 0x07060a, transparent: true, opacity: 0, depthWrite: false })); scene.add(dim);
 const shelfP = V(-0.395 - PW / 2, ROWS[1] + PH / 2 + 0.004, -0.13), shelfQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.14, 0, 0));
 const midP = V(0, 0, 0), endP = V(0, 0, 0), eul = new THREE.Euler(), spin = new THREE.Quaternion();
+
+// ---------- the photo card that lifts off a recipe page ----------
+const PHOTO_H = 384 / 1056, SRC = 3 / 2, card = new THREE.Group(), cards = [];
+const layer = (m, o) => { const x = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat({ transparent: true, depthTest: false, depthWrite: false, ...m })); x.renderOrder = o; card.add(x); return x; };
+const shade = layer({ map: ctex(128, 128, (g) => { g.filter = 'blur(9px)'; g.fillStyle = '#000'; g.fillRect(22, 22, 84, 84); }) }, 10), frame = layer({ color: 0xffffff }, 11), photo = layer({ color: 0xffffff }, 12);
+card.visible = false; scene.add(card);
+const from = V(0, 0, 0), to = V(0, 0, 0), roll = new THREE.Quaternion(), ZAX = V(0, 0, 1);
+const popCard = (i) => {
+  const u = isPop(i) ? t - TURN[i - 1] : -1, tex = cards[i]; card.visible = !!tex && u >= 0.22 && u < POP_S + 0.03; if (!card.visible) return;
+  const k = clamp((u - 0.22) / 0.2), g = 1 - (1 - k) ** 3, f = clamp((u - 0.65) / 0.2), fl = f * f, side = i % 2 ? 1 : -1;
+  const vt = Math.tan(THREE.MathUtils.degToRad(21)), a = W() / H(), d = camera.position.distanceTo(midP) * 0.9, vh = 2 * d * vt, vw = vh * a;
+  const h1 = Math.min(0.74 * vh, 0.93 * vw / 0.75) * (1 + 0.03 * clamp((u - 0.42) / 0.23)), w1 = h1 * 0.75, w = PW + (w1 - PW) * g, h = PH * PHOTO_H + (h1 - PH * PHOTO_H) * g;
+  from.copy(book.localToWorld(V(PW / 2, PH / 2 - PH * PHOTO_H / 2, 0.002))); to.copy(camera.localToWorld(V(side * fl * vw * 1.25, fl * vh * 0.22, -d)));
+  card.position.lerpVectors(from, to, g); card.quaternion.copy(camera.quaternion).multiply(roll.setFromAxisAngle(ZAX, side * (-0.03 * g - fl * 0.6)));
+  const dv = PHOTO_H * PH / PW * SRC, v = dv + (1 - dv) * g, uw = v * (w / h) / SRC, b = 0.018 * w1 * g;
+  if (photo.material.map !== tex) { const had = photo.material.map; photo.material.map = tex; if (!had) photo.material.needsUpdate = true; }
+  tex.repeat.set(uw, v); tex.offset.set(clamp(0.5 + ((POPX[i - POP_A] || 0.5) - 0.5) * g - uw / 2, 0, 1 - uw), (1 - v) / 2);
+  photo.scale.set(w, h, 1); frame.scale.set(w + b * 2, h + b * 2, 1); shade.scale.set(w * 1.5, h * 1.5, 1); shade.position.set(0, -0.02 * h, 0); shade.material.opacity = 0.6 * g;
+};
 
 const layout = () => {
   const a = W() / H(), vt = Math.tan(THREE.MathUtils.degToRad(21)); renderer.setSize(W(), H(), false);
@@ -77,19 +102,20 @@ const update = (dt) => {
   spin.setFromEuler(eul.set(0, Math.sin(Math.PI * k) * -0.75 + (ck >= 1 ? Math.sin((t - T_CLOSE - CLOSE_S) * 1.8) * 0.13 : 0), 0));
   book.quaternion.copy(shelfQ).slerp(camera.quaternion, e).multiply(spin);
   dim.material.opacity = 0.74 * e;
-  const closing = t >= T_CLOSE, cur = closing ? 0 : clamp(Math.floor((t - T_OPEN) / PAGE_S) + 1, 0, N - 1);
+  const closing = t >= T_CLOSE, cur = closing ? 0 : TURN.filter((x) => x <= t).length;
   leaves.forEach((L, i) => {
     const near = closing ? i < 2 : i >= cur - 3 && i <= cur + 1; L.g.visible = near; if (!near) return;
-    const p = closing ? (i ? 0 : 1 - c) : i < N - 1 ? smooth(clamp((t - T_OPEN - i * PAGE_S) / TURN_S)) : 0;
+    const p = closing ? (i ? 0 : 1 - c) : i < N - 1 ? smooth(clamp((t - TURN[i]) / TURN_S)) : 0;
     bend(L, p, (p > 0.5 ? i - cur + 3 : cur - i + 1) * GAP);
   });
+  popCard(closing ? 0 : cur > 0 && t < TURN[cur - 1] + 0.1 && isPop(cur - 1) ? cur - 1 : cur); stage.classList.toggle('pop', POP_A > 0 && !closing && t > TURN[POP_A - 1]);
   const phase = t < T_OPEN ? 0 : t < T_CLOSE ? 1 : 2;
   caps.forEach((el) => el.classList.toggle('on', +el.dataset.cap === phase)); if (bar) bar.style.width = clamp((t - T_OPEN) / (T_CLOSE - T_OPEN)) * 100 + '%';
   if (t > T_END) done = true;
 };
 const load = async (i) => { const tx = await page(i); if (tx) { leaves[i].front.map = tx; leaves[i].front.needsUpdate = true; renderer.initTexture(tx); } };
 await load(0);
-const rest = Promise.all(Array.from({ length: N - 1 }, (_, i) => load(i + 1)));
+const rest = Promise.all(Array.from({ length: N - 1 }, (_, i) => load(i + 1)).concat(Array.from({ length: POP_A > 0 ? POP_B - POP_A + 1 : 0 }, async (_, k) => { const i = POP_A + k, tx = await image(`./photos/${String(i + 1).padStart(2, '0')}.jpg`); if (tx) { cards[i] = tx; renderer.initTexture(tx); } })));
 const reset = () => { t = 0; done = false; update(0); };
 reset(); renderer.render(scene, camera); stage.classList.add('ready');
 if (CAPTURE) {
