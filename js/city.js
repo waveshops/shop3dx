@@ -154,7 +154,7 @@ const TX = -16, TZ = -8;
   box(12.6, y - 4.9, 10.6, basic({ color: 0x050403 }), TX, 4.9 + (y - 4.9) / 2, TZ);
   blinkers.push(glow(TX, y + 1.2, TZ, 4, 0xff2a2a));
   for (const sx of [-1, 1]) { glow(TX + sx * 7.3, 0.6, -1.4, 3, 0xffc070); puddle(TX + sx * 7.3, 0.17, -0.6, 6, 0xffb860, 0.4); } }
-const signTex = (txt, px = 120) => ctex(1024, 200, (g, w, h) => { g.font = `400 ${px}px Didot,"Bodoni 72",Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(255,200,110,.9)'; g.shadowBlur = 22; g.fillStyle = '#f6d58c'; g.fillText(txt.split('').join(String.fromCharCode(8202)), w / 2, h / 2 + 6); });
+const signTex = (txt, px = 120) => ctex(1024, 200, (g, w, h) => { const sp = txt.split('').join(String.fromCharCode(8202)); g.font = `400 ${px}px Didot,"Bodoni 72",Georgia,serif`; const mw = g.measureText(sp).width; if (mw > w * 0.9) px = Math.floor(px * w * 0.9 / mw); g.font = `400 ${px}px Didot,"Bodoni 72",Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(255,200,110,.9)'; g.shadowBlur = 22; g.fillStyle = '#f6d58c'; g.fillText(txt.split('').join(String.fromCharCode(8202)), w / 2, h / 2 + 6); });
 { const s = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.25), basic({ map: signTex('MAISON WAVE'), transparent: true, depthWrite: false })); s.position.set(TX, 6.2, -1.62); scene.add(s); }
 const CREAM = std({ color: 0xe9dcc4, emissive: 0x3a2e20, roughness: 0.6 });
 const GLASS = std({ color: 0x9fb4c8, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.16, depthWrite: false });
@@ -621,11 +621,14 @@ const ray = new THREE.Raycaster(), bk = document.getElementById('bk'); let bkOpe
 const bkClose = () => { bk.style.display = 'none'; bkOpen = null; };
 document.getElementById('bkX').onclick = bkClose;
 document.getElementById('bkBuy').onclick = () => { const b = bkOpen; logger.event('buy_click', { action: 'buy', item_id: 'coach_' + b.k, item_name: b.t, house: 'city', store: 'amazon', price: b.p }); window.open(SRCH(b.t + ' black'), '_blank', 'noopener'); };
+const openBag = (b, silent) => {
+  bkOpen = b;
+  document.getElementById('bkImg').src = `coach/${b.k}.webp`; document.getElementById('bkT').textContent = b.t; document.getElementById('bkP').textContent = `Black · about $${b.p.toFixed(2)} on Amazon`;
+  bk.style.display = 'flex'; if (!silent) logger.event('view_item', { item_id: 'coach_' + b.k, item_name: b.t, house: 'city', store: 'amazon', price: b.p });
+};
 const tapBag = (v) => {
   ray.setFromCamera(v, camera); const hit = ray.intersectObjects(bagMeshes)[0]; if (!hit || hit.distance > 12) return false;
-  const b = bkOpen = hit.object.userData.bag; stopTour();
-  document.getElementById('bkImg').src = `coach/${b.k}.webp`; document.getElementById('bkT').textContent = b.t; document.getElementById('bkP').textContent = `Black · about $${b.p.toFixed(2)} on Amazon`;
-  bk.style.display = 'flex'; logger.event('view_item', { item_id: 'coach_' + b.k, item_name: b.t, house: 'city', store: 'amazon', price: b.p }); return true;
+  stopTour(); openBag(hit.object.userData.bag); return true;
 };
 
 // ---------- walking ----------
@@ -659,28 +662,57 @@ const step = (dt) => {
 // ---------- guided tour: across the avenue, into the trunk tower, out to the fountain, into the atelier ----------
 const EYE = 1.75;
 const stops = [
-  [-6, 13, -16, 14, -6], [-16, 3, -16, 3, -8], [-16, -5.5, -16, 1.7, -13.3], [-14.2, -10.6, -13, 1.6, -13.2], [-18, -10.6, -19, 2.4, -13.2],
-  [-15, 2, 10, 3, -1], [8, 6.5, 18, 2.2, -0.6], [18, -5.5, 18, 1.5, -14], [18, -11, 18, 1.5, -22.3], [15.5, -11.5, 13, 1.4, -14],
-  [12, 4, 0, 5, 32], [2.5, 16.6, 0, 7, 34, EYE, 7], [24, 12, 60, 28, 32, 20], [92, 7, 100, 2.5, -6, 4], [100, 4.6, 100, 3, -6],
-  [100, -0.5, 135, 1.5, -0.5, 5.05, 2.5], [102, -12, 102, 4, -20], [102, -19, 128, 6, -23, EYE, 2], [95, -27, 95.5, 4, -38], [92, -35, 99, 3.5, -42, EYE, 2],
-  [114, -31.5, 114, 4, -42, EYE, 2], [129.5, -38, 129.5, 1.6, -45.5, EYE, 2], [131.5, -26, 133.6, 0.3, -23],
-  [136, -56, 120, 47, -56, SKY.y + EYE, 2], [123, -61, 60, 25, -10, SKY.y + EYE, 3], [-40, 0, -105, 6, -40, 38],
-  [-109, 2, -105, 4, -56], [-109.5, -42, -105, 4, -56], [-118, -45, -112, 2.8, -55], [-112, -51, -112, 3, -55, 1.6 + EYE, 2], [-96, -51, -94, 3, -55, 1.6 + EYE, 2],
+  { p: [-35, 22, 22], l: [-5, 6, -10], d: 0.8 },
+  { p: [-16, 9, 5], l: [-16, 2, -8], d: 1.2, at: 'trunk' },
+  { p: [-18.6, -10.6], l: [-19, 2.5, -13.2], h: 1.2, d: 1.6, act: 'tabby20' },
+  { p: [-13.6, -9.5], l: [-13, 1.6, -13.2] },
+  { p: [-16, -4], l: [-16, 3, 4] },
+  { p: [-16, 1.5], l: [10, 3, -1] },
+  { p: [8, 6.5], l: [18, 2.2, -0.6], at: 'atelier' },
+  { p: [18, -5.5], l: [18, 1.5, -14] },
+  { p: [18, -11], l: [18, 1.5, -22.3] },
+  { p: [15.5, -11.5], l: [13, 1.4, -14] },
+  { p: [18, 3.6], l: [0, 5, 32] },
+  { p: [2.5, 16.6], l: [0, 7, 34], h: 1.5, at: 'lake' },
+  { p: [24, 12, 20], l: [60, 28, 32] },
+  { p: [64, -14, 6], l: [64, 1, -26] },
+  { p: [73.5, -30, 7], l: [73.5, 1, -50] },
+  { p: [92, 7, 4], l: [100, 2.5, -6], at: 'canal' },
+  { p: [100, -0.5, 5.05], l: [135, 1.5, -0.5] },
+  { p: [102, -12], l: [102, 4, -20] },
+  { p: [102, -19], l: [128, 6, -23], at: 'galleria' },
+  { p: [95, -27], l: [95.5, 4, -38], at: 'rosso' },
+  { p: [92, -35], l: [99, 3.5, -42] },
+  { p: [114, -31.5], l: [114, 4, -42], at: 'bolle' },
+  { p: [117, -40], l: [109, 3, -34] },
+  { p: [129.5, -38], l: [129.5, 1.6, -45.5], at: 'bagroom' },
+  { p: [131.5, -26], l: [133.6, 0.3, -23] },
+  { p: [136, -56, SKY.y + EYE], l: [120, 47, -56], at: 'sky' },
+  { p: [123, -61, SKY.y + EYE], l: [60, 25, -10] },
+  { p: [137, -49, SKY.y + EYE], l: [100, 30, -10] },
+  { p: [-40, 0, 38], l: [-105, 6, -40] },
+  { p: [-109, 2], l: [-105, 4, -56], at: 'villa' },
+  { p: [-109.5, -42], l: [-105, 4, -56] },
+  { p: [-112, -51, 1.6 + EYE], l: [-112, 3, -55] },
+  { p: [-96, -51, 1.6 + EYE], l: [-94, 3, -55] },
+  { p: [-80, 8, 18], l: [-62, 22, 36], d: 1 },
+  { p: [-15, 30, 30], l: [60, 22, 32], d: 2 },
 ];
 let tour = null, camY = null;
 const tourBtn = document.getElementById('tour');
 function stopTour() { if (!tour) return; tour = null; tourBtn.innerHTML = '&#9654; Tour'; me.lv = camera.position.y > 30 ? 1 : 0; if (me.lv) { me.x = clamp(me.x, SKY.x0 + 2, SKY.x1 - 2); me.z = clamp(me.z, SKY.z0 + 2, SKY.z1 - 2); } camY = camera.position.y; }
 const startTour = () => {
   const f = V(-Math.sin(me.yaw) * Math.cos(me.pitch), Math.sin(me.pitch), -Math.cos(me.yaw) * Math.cos(me.pitch)), c = camera.position.clone();
-  tour = { k: 0, t: 0, P: [c, ...stops.map((s) => V(s[0], s[5] ?? EYE, s[1]))], L: [c.clone().add(f.multiplyScalar(6)), ...stops.map((s) => V(s[2], s[3], s[4]))], H: [0, ...stops.map((s) => s[6] ?? 1.4)] };
+  tour = { k: 0, t: 0, P: [c, ...stops.map((s) => V(s.p[0], s.p[2] ?? EYE, s.p[1]))], L: [c.clone().add(f.multiplyScalar(6)), ...stops.map((s) => V(...s.l))], S: [{}, ...stops] };
   tourBtn.innerHTML = '&#9632; Stop'; logger.event('tour_start', { page: 'city' });
 };
 tourBtn.addEventListener('click', (e) => { e.stopPropagation(); if (tour) stopTour(); else startTour(); });
 const look = new THREE.Vector3(), pos = new THREE.Vector3();
 const tourStep = (dt) => {
   const k = tour.k; if (k >= tour.P.length - 1) { stopTour(); return; }
-  const seg = clamp(tour.P[k].distanceTo(tour.P[k + 1]) / 4.5, 3, 8); tour.t += dt;
-  if (tour.t > seg + tour.H[k + 1]) { tour.t = 0; tour.k++; return; }
+  const st = tour.S[k + 1], seg = st.d || clamp(tour.P[k].distanceTo(tour.P[k + 1]) / 9, 1.3, 3.5); tour.t += dt;
+  if (st.act && !tour.acted && tour.t > seg) { tour.acted = true; openBag(BK[st.act], true); }
+  if (tour.t > seg + (st.h ?? 0.35)) { tour.t = 0; tour.k++; if (tour.acted) { tour.acted = false; bkClose(); } return; }
   const s = ease(clamp(tour.t / seg, 0, 1)); pos.lerpVectors(tour.P[k], tour.P[k + 1], s); look.lerpVectors(tour.L[k], tour.L[k + 1], s);
   camera.position.copy(pos); camera.lookAt(look);
   me.x = pos.x; me.z = pos.z; const d = look.clone().sub(pos); me.yaw = Math.atan2(-d.x, -d.z); me.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
@@ -702,4 +734,5 @@ renderer.setAnimationLoop(() => {
 });
 logger.event('shop_loaded', { page: 'city', load_ms: Math.round(performance.now()) });
 const hint = document.getElementById('hint'); setTimeout(() => { hint.style.opacity = '0'; }, 8000);
-if (q.has('tour') || q.has('stop')) setTimeout(() => { startTour(); const k = clamp(+q.get('stop') || 0, 0, stops.length - 1); if (k) { tour.k = k; tour.P[k] = V(stops[k - 1][0], stops[k - 1][5] ?? EYE, stops[k - 1][1]); tour.L[k] = V(stops[k - 1][2], stops[k - 1][3], stops[k - 1][4]); } }, 600);
+{ const st = stops.find((s) => s.at && s.at === q.get('at')); if (st) { const [x, z, py = EYE] = st.p, [lx, ly, lz] = st.l; me.x = x; me.z = z; me.lv = py > 30 ? 1 : 0; me.yaw = Math.atan2(-(lx - x), -(lz - z)); me.pitch = Math.atan2(ly - py, Math.hypot(lx - x, lz - z)); } }
+if (q.has('tour') || q.has('stop')) setTimeout(() => { startTour(); const k = clamp(+q.get('stop') || 0, 0, stops.length - 1); if (k) tour.k = k; }, 600);
