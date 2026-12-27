@@ -41,7 +41,7 @@ footer{font-size:13px;color:#5b5548;text-align:center}footer a{color:inherit}
 <div class="cap top" data-cap="1"><div class="d s">Point at a photo.<br><span class="y">Cook that.</span></div></div>
 <div class="cap low" data-cap="1"><div class="t"><i id="prog"></i></div><div class="d">Menus. Recipes. Weekly planner.</div></div>
 <div class="cap top" data-cap="2"><div class="d s">20 meals.<br><span class="y">20 minutes or less.</span></div></div>
-<div class="cap endc" data-cap="2"><a class="btn" href="#get">Get the book</a><p>Vegan edition · 8.5 × 11 in · full color</p><div class="url"><img src="qr.svg" alt=""><div><div class="d">Get the book</div><span>waveshops.com/calm-plate-vegan</span></div></div></div>
+<div class="cap endc" data-cap="2"><a class="btn" href="https://www.etsy.com/listing/4649584076/vegan-anti-inflammatory-cookbook-and">Get it on Etsy</a><p>Vegan edition · 8.5 × 11 in · full color</p><div class="url"><img src="qr.svg" alt=""><div><div class="d">Get the book</div><span>waveshops.com/calm-plate-vegan</span></div></div></div>
 </div>
 <main>
 <section><p class="ed">Vegan edition</p><h2>Stop asking<br><b>“what’s for dinner?”</b></h2><p>Open the menu. Point at a photo. Cook that. Every recipe uses 6 ingredients or fewer and 20 minutes or less of your time. All are gluten-free, dairy-free and have no added sugar.</p></section>
@@ -55,9 +55,9 @@ footer{font-size:13px;color:#5b5548;text-align:center}footer a{color:inherit}
 </main>
 <script>
 // Product link for every "Get the book" button. Empty = show the email form instead.
-const BUY_URL='';
+const BUY_URL='https://www.etsy.com/listing/4649584076/vegan-anti-inflammatory-cookbook-and';
 const log=(n,p)=>window.gtag&&gtag('event',n,{idea_slug:'calm-plate-vegan',...p});
-const hero=document.querySelector('.endc .btn');hero.addEventListener('click',()=>log('cta_click',{action_choice:'Get the book'}));
+const hero=document.querySelector('.endc .btn');hero.addEventListener('click',()=>log('cta_click',{action_choice:'Get it on Etsy'}));
 if(BUY_URL){hero.href=BUY_URL;const a=document.createElement('a');a.className='btn';a.href=BUY_URL;a.textContent='Buy it on Etsy';a.onclick=()=>log('buy_click',{});const o=document.getElementById('offer');o.innerHTML='<p style="margin-bottom:18px">Printed to order. Checkout and shipping are handled on Etsy.</p>';o.append(a)}
 else document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const b=new URLSearchParams({'entry.1089583856':'/calm-plate-vegan (Calm Plate Vegan book)','entry.541169971':document.getElementById('em').value.trim(),'entry.344141900':'Get the book','entry.2051276665':'unspecified','entry.2023649576':location.href});
 fetch('https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse',{method:'POST',mode:'no-cors',body:b,keepalive:true}).then(()=>{log('generate_lead',{action_choice:'Get the book'});document.getElementById('offer').hidden=true;document.getElementById('ok').hidden=false}).catch(()=>alert('That did not send. Please try again.'))});
