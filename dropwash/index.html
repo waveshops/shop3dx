@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DropCycle — the laundry tower that moves the load for you · waveshops.com</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DropCycle: a stacked washer-dryer that opens a hatch between drums and drops the clean load into the dryer automatically. Wash. Drop. Dry. Hands free.">
+<style>
+  :root {
+    --ink:#0e1620; --ink2:#22303f; --paper:#f4f6f8; --card:#ffffff;
+    --line:#dde4ea; --dim:#5b6a78;
+    --blue:#1899d4; --blue-d:#0d6fa0; --amber:#e8912a;
+    --grad:linear-gradient(120deg,#1899d4,#38c4e8);
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font:16px/1.55 -apple-system,"SF Pro","Helvetica Neue",system-ui,sans-serif;
+         background:var(--paper); color:var(--ink); }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 24px; }
+  a { color:var(--blue); }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:20; backdrop-filter:blur(10px);
+        background:rgba(244,246,248,.85); border-bottom:1px solid var(--line); }
+  nav .wrap { display:flex; align-items:center; height:60px; }
+  .logo { font-weight:800; font-size:19px; letter-spacing:-.02em; }
+  .logo em { font-style:normal; color:var(--blue); }
+  .logo span { color:var(--dim); font-weight:600; font-size:13px; margin-left:8px; }
+  nav .cta { margin-left:auto; }
+
+  .btn { display:inline-block; padding:12px 26px; border-radius:999px;
+         font-weight:700; font-size:16px; text-decoration:none; border:0; cursor:pointer; }
+  .btn-pri { background:var(--grad); color:#fff;
+             box-shadow:0 8px 24px rgba(24,153,212,.35); }
+  .btn-ghost { border:2px solid var(--line); color:var(--ink); background:#fff; }
+  .btn-sm { padding:8px 18px; font-size:14px; }
+
+  /* hero */
+  .hero { padding:72px 0 56px; }
+  .hero .wrap { display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center; }
+  .eyebrow { display:inline-block; font-size:13px; font-weight:800; letter-spacing:.18em;
+             color:var(--blue); border:1.5px solid rgba(24,153,212,.4); border-radius:999px;
+             padding:6px 16px; margin-bottom:20px; }
+  h1 { font-size:56px; line-height:1.04; letter-spacing:-.035em; font-weight:800; }
+  h1 em { font-style:normal; color:var(--blue); }
+  .hero p.sub { font-size:20px; color:var(--dim); margin:22px 0 30px; max-width:480px; }
+  .hero .actions { display:flex; gap:14px; flex-wrap:wrap; }
+  .vidwrap { position:relative; border-radius:28px; overflow:hidden;
+             background:#0b1017; box-shadow:0 30px 80px rgba(14,22,32,.35);
+             border:1px solid #22303f; }
+  .vidwrap video { display:block; width:100%; height:auto; }
+  .vidwrap .tag { position:absolute; left:14px; top:14px; font-size:12px; font-weight:800;
+                  letter-spacing:.12em; color:#fff; background:rgba(14,22,32,.65);
+                  backdrop-filter:blur(4px); padding:5px 12px; border-radius:999px; }
+
+  /* how it works */
+  section { padding:64px 0; }
+  h2 { font-size:38px; letter-spacing:-.03em; font-weight:800; margin-bottom:8px; }
+  .lede { color:var(--dim); font-size:18px; margin-bottom:36px; max-width:640px; }
+  .steps3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:20px;
+          padding:26px 24px; }
+  .step .num { width:44px; height:44px; border-radius:50%; background:var(--grad);
+               color:#fff; font-weight:800; font-size:20px;
+               display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+  .step.amber .num { background:linear-gradient(120deg,#e8912a,#f5b153); }
+  .step h3 { font-size:19px; margin-bottom:8px; }
+  .step p { color:var(--dim); font-size:15px; }
+
+  /* compare band */
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .vs .col { border-radius:20px; padding:28px 26px; }
+  .vs .old { background:#fff; border:1px solid var(--line); }
+  .vs .new { background:var(--ink); color:#fff; }
+  .vs h3 { font-size:15px; text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px; }
+  .vs .old h3 { color:var(--dim); }
+  .vs .new h3 { color:#7fd6f5; }
+  .vs ol { padding-left:20px; }
+  .vs li { margin-bottom:10px; color:inherit; }
+  .vs .old li { color:var(--dim); }
+  .vs .new li { color:rgba(255,255,255,.85); }
+  .vs .new b { color:#fff; }
+
+  /* features */
+  .grid6 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .feat { background:var(--card); border:1px solid var(--line); border-radius:18px;
+          padding:22px 22px; }
+  .feat .ic { font-size:26px; margin-bottom:12px; }
+  .feat h3 { font-size:17px; margin-bottom:6px; }
+  .feat p { font-size:14px; color:var(--dim); }
+
+  /* specs */
+  .specs { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .spec { text-align:center; padding:22px 10px; background:var(--card);
+          border:1px solid var(--line); border-radius:16px; }
+  .spec b { display:block; font-size:26px; letter-spacing:-.02em; }
+  .spec span { font-size:13px; color:var(--dim); }
+
+  /* CTA band */
+  .band { background:var(--ink); color:#fff; border-radius:28px;
+          padding:56px 48px; text-align:center; margin:20px 0 64px; }
+  .band h2 { color:#fff; }
+  .band p { color:rgba(255,255,255,.7); margin:10px 0 26px; font-size:18px; }
+
+  footer { border-top:1px solid var(--line); padding:28px 0 40px;
+           color:var(--dim); font-size:14px; }
+  footer .wrap { display:flex; gap:20px; align-items:center; }
+  footer .right { margin-left:auto; }
+
+  /* secret copy section — only rendered with the right query param */
+  #copykit { display:none; }
+  #copykit.on { display:block; }
+  #copykit .card { background:#fff; border:1px solid var(--line); border-radius:18px;
+                   padding:24px 26px; margin-bottom:18px; }
+  #copykit h3 { font-size:16px; margin-bottom:12px; }
+  #copykit ul { padding-left:22px; }
+  #copykit li { margin-bottom:8px; }
+  #copykit .tags { font-family:ui-monospace,Menlo,monospace; font-size:14px;
+                   line-height:2; color:var(--ink2); }
+  #copykit .tags span { display:inline-block; background:#eaf4fb; border:1px solid #cfe6f5;
+                        color:var(--blue-d); border-radius:8px; padding:2px 10px;
+                        margin:0 6px 8px 0; }
+  #copykit .grp { font-size:12px; font-weight:800; letter-spacing:.1em;
+                  text-transform:uppercase; color:var(--dim); margin:16px 0 8px; }
+
+  @media (max-width:860px){
+    .hero .wrap { grid-template-columns:1fr; }
+    h1 { font-size:40px; }
+    .steps3,.grid6,.vs,.specs { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">wave<em>shops</em><span>DropCycle</span></div>
+    <a class="btn btn-pri btn-sm cta" href="#waitlist">Join the waitlist</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">WAVESHOPS · LAUNDRY, RE-ROUTED</span>
+      <h1>The laundry tower that <em>moves the load for you.</em></h1>
+      <p class="sub">
+        DropCycle is a stacked washer–dryer with a motorized floor between the drums.
+        When the wash ends, the hatch opens, the clean load drops straight into the
+        dryer, and drying starts on its own. You never touch wet clothes.
+      </p>
+      <div class="actions">
+        <a class="btn btn-pri" href="#waitlist">Join the waitlist</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+    <div class="vidwrap">
+      <span class="tag">HOW IT WORKS · 22s</span>
+      <video src="dropwash.mp4" poster="poster.jpg" autoplay muted loop playsinline></video>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Wash. Drop. Dry.</h2>
+    <p class="lede">Three steps — and you only touch one of them.</p>
+    <div class="steps3">
+      <div class="step"><div class="num">1</div>
+        <h3>Wash like normal</h3>
+        <p>Load the top drum, pick your cycle, walk away. It's a full-size,
+        full-feature washer — nothing new to learn.</p></div>
+      <div class="step"><div class="num">2</div>
+        <h3>The floor opens</h3>
+        <p>When the spin cycle ends, the sealed hatch between the drums unlocks
+        and slides open. Gravity pulls the whole load into the dryer below.</p></div>
+      <div class="step amber"><div class="num">3</div>
+        <h3>Drying starts itself</h3>
+        <p>The hatch closes and seals, the dryer senses the load's moisture and
+        weight, and starts the right cycle automatically.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>The end of the wet-clothes relay.</h2>
+    <p class="lede">Same footprint as the stack you already have. One less chore in the middle.</p>
+    <div class="vs">
+      <div class="col old">
+        <h3>The old way</h3>
+        <ol>
+          <li>Wash finishes while you're busy</li>
+          <li>Wet clothes sit and sour</li>
+          <li>Carry a dripping armful across the room</li>
+          <li>Load the dryer, piece by piece</li>
+          <li>Drop a sock. Pick it up. Start the dryer</li>
+        </ol>
+      </div>
+      <div class="col new">
+        <h3>The DropCycle way</h3>
+        <ol>
+          <li>Load once</li>
+          <li>Wash finishes → <b>hatch opens → load drops</b></li>
+          <li>Dryer starts automatically</li>
+          <li>Come back to warm, dry clothes</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Built for real laundry rooms</h2>
+    <p class="lede">The trick is simple. The engineering isn't.</p>
+    <div class="grid6">
+      <div class="feat"><div class="ic">⬇️</div><h3>Gravity-fed transfer</h3>
+        <p>No augers, no conveyor — the load simply falls. Fewer moving parts, less to break.</p></div>
+      <div class="feat"><div class="ic">🚪</div><h3>Self-sealing hatch</h3>
+        <p>A gasketed twin-panel door opens only after the drum drains, then seals for the heat cycle.</p></div>
+      <div class="feat"><div class="ic">💧</div><h3>Drain-before-drop</h3>
+        <p>Transfer only triggers once the washer confirms a full drain and final spin.</p></div>
+      <div class="feat"><div class="ic">🌡️</div><h3>Load-sensing dry</h3>
+        <p>Moisture and weight sensors pick the cycle and stop the moment clothes are dry.</p></div>
+      <div class="feat"><div class="ic">📱</div><h3>App alerts</h3>
+        <p>"Dropped and drying." "Done — still warm." Optional end-of-cycle notifications.</p></div>
+      <div class="feat"><div class="ic">📐</div><h3>Standard footprint</h3>
+        <p>Fits a normal 27″ stack alcove. Front-load doors on both drums.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Numbers</h2>
+    <p class="lede">Early numbers from the spec sheet.</p>
+    <div class="specs">
+      <div class="spec"><b>27″</b><span>standard stack width</span></div>
+      <div class="spec"><b>&lt;20s</b><span>drop transfer</span></div>
+      <div class="spec"><b>0</b><span>trips with wet arms</span></div>
+      <div class="spec"><b>1</b><span>load, start to dry</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="band" id="waitlist">
+    <h2>Get on the list.</h2>
+    <p>DropCycle is a WaveShops product.
+    Join the waitlist for build updates and first-unit pricing.</p>
+    <a class="btn btn-pri" href="mailto:info@waveshops.com?subject=DropCycle%20waitlist">info@waveshops.com</a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     INTERNAL COPY KIT — hidden unless ?copy=<key> is in the URL.
+     Change COPY_KEY below to rotate the secret. Client-side gate only:
+     this content lives in page source, so it's "unlisted", not secure.
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="copykit">
+  <div class="wrap">
+    <h2>Copy kit <span style="font-size:14px;color:var(--dim);font-weight:600">— internal, unlisted</span></h2>
+    <p class="lede">Every way to say it, plus recommended hashtags.</p>
+
+    <div class="card">
+      <h3>One-liners / alt phrasings</h3>
+      <ul>
+        <li>A washer that drops your clothes straight into the dryer.</li>
+        <li>The stacked washer–dryer that moves the load for you.</li>
+        <li>Wash. Drop. Dry. No hands needed.</li>
+        <li>Your washer finishes — your dryer starts. Automatically.</li>
+        <li>The end of the wet-clothes handoff.</li>
+        <li>Gravity-fed laundry: the clean load falls right into the dryer.</li>
+        <li>One tower, two drums, zero trips across the laundry room.</li>
+        <li>The washer–dryer stack with a secret trapdoor.</li>
+        <li>Never carry a wet armful of laundry again.</li>
+        <li>It washes. It transfers. It dries. You do nothing.</li>
+        <li>Laundry day, minus the laundry shuffle.</li>
+        <li>The hamper-to-hamper laundry robot.</li>
+        <li>No more wet-clothes relay between washer and dryer.</li>
+        <li>The self-transferring laundry tower.</li>
+        <li>A trapdoor between your washer and dryer — that's the whole idea.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Recommended hashtags</h3>
+      <div class="grp">Brand / product</div>
+      <div class="tags"><span>#DropCycle</span><span>#WaveShops</span><span>#LaundryHack</span><span>#SmartHome</span><span>#HomeInnovation</span><span>#ApplianceDesign</span></div>
+      <div class="grp">TikTok / Reels reach</div>
+      <div class="tags"><span>#laundrytok</span><span>#cleantok</span><span>#homehack</span><span>#lifehack</span><span>#satisfying</span><span>#invention</span><span>#automation</span><span>#gadgets</span></div>
+      <div class="grp">Instagram</div>
+      <div class="tags"><span>#laundryroom</span><span>#smarthome</span><span>#productdesign</span><span>#homegoals</span><span>#innovation</span><span>#dreamhome</span></div>
+      <div class="grp">X / LinkedIn</div>
+      <div class="tags"><span>#hardware</span><span>#productdesign</span><span>#industrialdesign</span><span>#iot</span><span>#startup</span></div>
+      <div class="grp">Suggested combos</div>
+      <div class="tags"><span>#DropCycle #laundrytok #satisfying #homehack</span><span>#smarthome #invention #laundryroom #DropCycle</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">wave<em>shops</em></div>
+    <span>DropCycle</span>
+    <div class="right">© waveshops.com · <a href="mailto:info@waveshops.com">info@waveshops.com</a></div>
+  </div>
+</footer>
+
+<script>
+  // internal copy kit — gated behind a query param only you know
+  var COPY_KEY = 'laundrydrop-88214';
+  if (new URLSearchParams(location.search).get('copy') === COPY_KEY) {
+    document.getElementById('copykit').className = 'on';
+    document.getElementById('copykit').scrollIntoView();
+  }
+</script>
+</body>
+</html>
