@@ -1,922 +1,1079 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2027 New Year &amp; NOA's Birthday Live Countdown</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 New Year &amp; NOA's Birthday 3D World</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%; min-height: 100vh; overflow-x: hidden;
-    background: radial-gradient(ellipse at 50% 14%, #1a2756 0%, #0b1026 48%, #03050d 100%);
-    color: #fff;
+    width: 100%; height: 100%; overflow: hidden;
+    background: #040610; color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    cursor: crosshair;
+    user-select: none; -webkit-user-select: none;
   }
 
-  /* Animated Northern Lights Aurora */
-  .aurora {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  /* Full-bleed 3D World + 2D Festive FX overlay */
+  #world3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+  #fx2d { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+  /* Subtle drifting fog vignette */
+  .fog-edge {
+    position: fixed; left: -15%; right: -15%; bottom: -4%; height: 22vh;
+    pointer-events: none; z-index: 3;
     background:
-      radial-gradient(ellipse 75% 38% at 22% 14%, rgba(0, 229, 255, 0.2), transparent 70%),
-      radial-gradient(ellipse 68% 36% at 78% 16%, rgba(255, 110, 64, 0.17), transparent 70%),
-      radial-gradient(ellipse 85% 44% at 50% 4%, rgba(168, 85, 247, 0.22), transparent 75%),
-      radial-gradient(ellipse 50% 25% at 50% 26%, rgba(52, 211, 153, 0.14), transparent 70%);
-    animation: auroraShift 10s ease-in-out infinite alternate;
+      radial-gradient(ellipse 40% 70% at 15% 100%, rgba(255,140,60,0.18), transparent 70%),
+      radial-gradient(ellipse 50% 80% at 50% 100%, rgba(220,238,255,0.16), transparent 72%),
+      radial-gradient(ellipse 40% 70% at 85% 100%, rgba(56,189,248,0.22), transparent 70%);
+    filter: blur(18px);
+    animation: fogMove 12s ease-in-out infinite alternate;
   }
-  @keyframes auroraShift {
-    0% { transform: translateX(-3%) scale(1); opacity: 0.85; filter: hue-rotate(-8deg); }
-    100% { transform: translateX(3%) scale(1.07); opacity: 1; filter: hue-rotate(12deg); }
-  }
+  @keyframes fogMove { 0%{transform:translateX(-4%)} 100%{transform:translateX(4%)} }
 
-  /* Rotating festival spotlights */
-  .spotlights {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  /* TOP ANIMATED COUNTDOWN MARQUEE — keeps 90% of screen open for 3D world */
+  .marquee-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    background: linear-gradient(90deg, rgba(10,12,24,0.88), rgba(24,14,32,0.88), rgba(10,24,22,0.88));
+    border-bottom: 1.5px solid rgba(253, 224, 71, 0.45);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: max(6px, env(safe-area-inset-top)) 0 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
   }
-  .beam {
-    position: absolute; bottom: -10%; width: 22vw; height: 120vh;
-    transform-origin: bottom center;
-    filter: blur(22px); opacity: 0.16;
+  .marquee-track {
+    display: flex; align-items: center; gap: 26px;
+    width: max-content;
+    animation: marqueeScroll 34s linear infinite;
+    will-change: transform;
   }
-  .beam.b1 {
-    left: 12%; background: linear-gradient(to top, rgba(251, 146, 60, 0.9), transparent 85%);
-    animation: sweep1 9s ease-in-out infinite alternate;
+  .marquee-bar:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
   }
-  .beam.b2 {
-    right: 12%; background: linear-gradient(to top, rgba(56, 189, 248, 0.9), transparent 85%);
-    animation: sweep2 11s ease-in-out infinite alternate;
-  }
-  .beam.b3 {
-    left: 44%; background: linear-gradient(to top, rgba(244, 114, 182, 0.85), transparent 85%);
-    animation: sweep3 13s ease-in-out infinite alternate;
-  }
-  @keyframes sweep1 { 0%{transform:rotate(-24deg)} 100%{transform:rotate(20deg)} }
-  @keyframes sweep2 { 0%{transform:rotate(24deg)} 100%{transform:rotate(-22deg)} }
-  @keyframes sweep3 { 0%{transform:rotate(-14deg)} 100%{transform:rotate(14deg)} }
-
-  canvas#fx {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 1;
-  }
-
-  /* Top crystal icicles */
-  .icicles-top {
-    position: fixed; top: 0; left: 0; right: 0; height: 42px;
-    pointer-events: none; z-index: 2; opacity: 0.65;
-    background-image:
-      linear-gradient(165deg, rgba(186,230,253,0.75) 0%, rgba(56,189,248,0.1) 55%, transparent 60%),
-      linear-gradient(195deg, rgba(224,242,254,0.65) 0%, rgba(56,189,248,0.08) 50%, transparent 56%);
-    background-size: 46px 42px, 68px 34px;
-    background-repeat: repeat-x;
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
-  }
-
-  /* Drifting layered fog banks */
-  .fog-layer {
-    position: fixed; left: -22%; right: -22%; bottom: 0; height: 34vh;
-    pointer-events: none; z-index: 2;
-    background:
-      radial-gradient(ellipse 45% 75% at 18% 95%, rgba(255, 190, 140, 0.16), transparent 70%),
-      radial-gradient(ellipse 52% 85% at 50% 100%, rgba(210, 235, 255, 0.18), transparent 72%),
-      radial-gradient(ellipse 48% 75% at 84% 95%, rgba(165, 225, 255, 0.22), transparent 70%);
-    filter: blur(20px);
-    animation: fogDrift 14s ease-in-out infinite alternate;
-  }
-  .fog-layer.fog-2 {
-    height: 24vh; opacity: 0.85;
-    animation: fogDrift2 19s ease-in-out infinite alternate;
-  }
-  @keyframes fogDrift {
-    0% { transform: translateX(-5%) translateY(0); }
-    100% { transform: translateX(5%) translateY(-12px); }
-  }
-  @keyframes fogDrift2 {
-    0% { transform: translateX(6%) translateY(4px); }
-    100% { transform: translateX(-6%) translateY(-10px); }
-  }
-
-  /* Main UI */
-  .stage {
-    position: relative; z-index: 3;
-    min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px 20px 80px;
-    gap: 18px;
-  }
-
-  .top-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
-  }
-  .badge {
-    padding: 6px 14px; border-radius: 999px;
-    background: rgba(15, 23, 42, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    font-size: 13px; letter-spacing: 0.04em; color: #e2e8f0;
-  }
-  .badge strong { color: #fde047; }
-  .badge.live-dot::before {
-    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: #4ade80; margin-right: 8px;
-    box-shadow: 0 0 10px #4ade80;
-    animation: pulse 1.2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.45;transform:scale(0.8)} }
-
-  /* Crystal NYE Ball Drop Emblem */
-  .ball-drop-wrap {
-    display: flex; flex-direction: column; align-items: center; margin-bottom: -6px;
-  }
-  .ball-pole {
-    width: 4px; height: 22px;
-    background: linear-gradient(to bottom, rgba(255,255,255,0.2), #fde047);
-    box-shadow: 0 0 12px rgba(253, 224, 71, 0.7);
-  }
-  .crystal-ball {
-    width: 66px; height: 66px; border-radius: 50%;
-    position: relative;
-    background:
-      radial-gradient(circle at 30% 30%, #ffffff 0%, #fef08a 22%, #38bdf8 55%, #a855f7 85%, #1e1b4b 100%);
-    box-shadow:
-      0 0 28px rgba(253, 224, 71, 0.75),
-      0 0 58px rgba(56, 189, 248, 0.5),
-      inset 0 0 16px rgba(255, 255, 255, 0.85);
-    animation: ballSpin 6s linear infinite, ballFloat 2.8s ease-in-out infinite alternate;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 15px; color: #0f172a;
-    text-shadow: 0 0 8px #fff;
-  }
-  .crystal-ball::after {
-    content: ""; position: absolute; inset: -6px; border-radius: 50%;
-    border: 2px dashed rgba(254, 240, 138, 0.65);
-    animation: ringSpin 10s linear infinite reverse;
-  }
-  @keyframes ballSpin { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
-  @keyframes ballFloat { 0%{transform:translateY(0)} 100%{transform:translateY(7px)} }
-  @keyframes ringSpin { to { transform: rotate(360deg); } }
-
-  header { text-align: center; max-width: 980px; }
-  h1 {
-    font-size: clamp(2rem, 4.8vw, 3.7rem);
-    font-weight: 900;
-    letter-spacing: 0.03em;
-    background: linear-gradient(90deg, #fde047 0%, #fb923c 22%, #f472b6 48%, #38bdf8 74%, #fde047 100%);
-    background-size: 220% auto;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: shimmer 4.5s linear infinite;
-    filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.28));
-  }
-  @keyframes shimmer { to { background-position: 220% center; } }
-  .subtitle {
-    margin-top: 6px; font-size: clamp(0.9rem, 1.9vw, 1.12rem);
-    color: #cbd5e1; letter-spacing: 0.07em; text-transform: uppercase;
-  }
-
-  /* Celebration banner */
-  #celebration-banner {
-    display: none;
-    padding: 14px 30px; border-radius: 18px;
-    background: linear-gradient(135deg, rgba(250, 204, 21, 0.32), rgba(244, 114, 182, 0.32), rgba(56, 189, 248, 0.3));
-    border: 2px solid rgba(253, 224, 71, 0.85);
-    box-shadow: 0 0 46px rgba(250, 204, 21, 0.5);
-    font-size: clamp(1.2rem, 3vw, 2.05rem);
-    font-weight: 900; text-align: center; color: #fef08a;
-    animation: celebratePop 0.85s ease-in-out infinite alternate;
-  }
-  #celebration-banner.active { display: block; }
-  @keyframes celebratePop {
-    0% { transform: scale(1); box-shadow: 0 0 30px rgba(250, 204, 21, 0.45); }
-    100% { transform: scale(1.035); box-shadow: 0 0 60px rgba(244, 114, 182, 0.7); }
-  }
-
-  /* Countdown grid */
-  .grid {
-    width: 100%; max-width: 1260px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-    gap: 18px;
-  }
-
-  .card {
-    position: relative; overflow: hidden;
-    border-radius: 22px;
-    padding: 20px 18px 18px;
-    background: rgba(8, 14, 34, 0.62);
-    border: 1.5px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
-    display: flex; flex-direction: column; align-items: center; gap: 11px;
-    transition: transform 0.3s ease, border-color 0.3s ease;
-  }
-  .card::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 50% 0%, var(--glow, rgba(56,189,248,0.25)), transparent 65%);
-  }
-  .card.austin { --glow: rgba(251, 146, 60, 0.35); border-color: rgba(251, 146, 60, 0.6); }
-  .card.mountain { --glow: rgba(56, 189, 248, 0.32); border-color: rgba(56, 189, 248, 0.5); }
-  .card.california { --glow: rgba(168, 85, 247, 0.34); border-color: rgba(168, 85, 247, 0.55); }
-  .card.noa { --glow: rgba(244, 114, 182, 0.4); border-color: rgba(244, 114, 182, 0.68); }
-
-  .card.celebrating {
-    border-color: #fde047;
-    box-shadow: 0 0 46px rgba(253, 224, 71, 0.5), inset 0 0 32px rgba(253, 224, 71, 0.2);
-    animation: cardGlow 1.1s ease-in-out infinite alternate;
-  }
-  @keyframes cardGlow {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-5px); }
-  }
-
-  .card-tag {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.12); color: #f8fafc;
-  }
-  .card h2 { font-size: 1.35rem; font-weight: 800; text-align: center; }
-  .card .zone-sub { font-size: 0.84rem; color: #94a3b8; margin-top: -7px; text-align: center; }
-
-  .digits {
-    display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; width: 100%;
-  }
-  .unit {
-    flex: 1; min-width: 50px;
-    background: rgba(0, 0, 0, 0.42);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    padding: 10px 4px;
-    text-align: center;
-  }
-  .unit .num {
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(1.5rem, 2.7vw, 2.2rem);
-    font-weight: 900; line-height: 1.05;
-    color: #fff;
-    text-shadow: 0 0 16px rgba(255, 255, 255, 0.4);
-  }
-  .unit .lbl {
-    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: #94a3b8; margin-top: 4px;
-  }
-
-  .celebrate-msg {
-    font-size: 1.2rem; font-weight: 900; text-align: center;
-    color: #fde047; padding: 10px 6px;
-    text-shadow: 0 0 18px rgba(253, 224, 71, 0.8);
-  }
-  .local-time { font-size: 0.82rem; color: #cbd5e1; font-variant-numeric: tabular-nums; }
-
-  /* Mini animated cake in NOA's card */
-  .cake-row {
-    display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #fbcfe8;
-  }
-  .candle-flame {
-    display: inline-block; width: 8px; height: 12px; border-radius: 50% 50% 35% 35%;
-    background: radial-gradient(circle at 50% 70%, #fff, #fde047 50%, #fb923c 100%);
-    box-shadow: 0 0 12px #fb923c, 0 0 20px #fde047;
-    animation: flicker 0.22s ease-in-out infinite alternate;
-  }
-  @keyframes flicker {
-    0% { transform: scaleY(1) rotate(-4deg); }
-    100% { transform: scaleY(1.18) rotate(4deg); }
-  }
-
-  /* Drop ticker & interactive hint */
-  .drop-ticker {
-    padding: 8px 18px; border-radius: 999px;
-    background: rgba(15, 23, 42, 0.62);
-    border: 1px solid rgba(253, 224, 71, 0.35);
-    font-size: 13px; color: #fef08a; text-align: center;
-    backdrop-filter: blur(10px);
-  }
-
-  .elements-strip {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-    font-size: 12px; color: #cbd5e1;
-  }
-  .chip {
-    padding: 4px 10px; border-radius: 999px;
+  .m-item {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 4px 14px; border-radius: 999px;
     background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.16);
+    white-space: nowrap; font-size: 13px;
   }
+  .m-item.austin { border-color: rgba(251,146,60,0.7); background: rgba(251,146,60,0.16); }
+  .m-item.mountain { border-color: rgba(56,189,248,0.65); }
+  .m-item.california { border-color: rgba(192,132,252,0.65); }
+  .m-item.noa { border-color: rgba(244,114,182,0.8); background: rgba(244,114,182,0.18); }
+  .m-label { font-weight: 800; letter-spacing: 0.04em; color: #f8fafc; }
+  .m-time { font-variant-numeric: tabular-nums; font-weight: 900; color: #fde047; font-size: 14px; }
+  .m-sep { color: rgba(253,224,71,0.55); font-size: 14px; }
+
+  /* Compact HUD controls floating cleanly below marquee */
+  .hud-top {
+    position: fixed; top: calc(46px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 9;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none;
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto; }
+  .pill {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(10, 14, 28, 0.72);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #f8fafc; border-radius: 999px;
+    padding: 6px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .pill:hover { background: rgba(30, 41, 75, 0.85); border-color: rgba(253,224,71,0.7); }
+  .pill:active { transform: scale(0.95); }
+  .pill.gold {
+    background: linear-gradient(135deg, rgba(250,204,21,0.28), rgba(244,114,182,0.28));
+    border-color: rgba(253,224,71,0.85); color: #fef08a;
+    box-shadow: 0 0 18px rgba(250,204,21,0.3);
+  }
+  .pill.green {
+    background: linear-gradient(135deg, rgba(6,95,70,0.8), rgba(16,185,129,0.35));
+    border-color: rgba(110,231,183,0.7); color: #d1fae5;
+  }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+    box-shadow: 0 0 8px #4ade80; display: inline-block;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  /* Floating tour stop caption */
+  #tour-caption {
+    position: fixed; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 8;
+    padding: 7px 18px; border-radius: 999px;
+    background: rgba(8, 12, 26, 0.72);
+    border: 1px solid rgba(253, 224, 71, 0.45);
+    backdrop-filter: blur(10px);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #fef08a;
+    pointer-events: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Slim bottom dock */
+  .dock {
+    position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 10;
+    display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+    max-width: 96vw; overflow-x: auto; scrollbar-width: none;
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(8, 11, 22, 0.78);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .dock::-webkit-scrollbar { display: none; }
+  .dock .pill { white-space: nowrap; padding: 6px 12px; font-size: 12px; }
+
+  /* Expandable Drawer for NOA's Wishlist & Existing 3D Worlds */
+  .drawer {
+    position: fixed; inset: 0; z-index: 20;
+    display: none; align-items: flex-end; justify-content: center;
+    background: rgba(2, 4, 12, 0.65); backdrop-filter: blur(6px);
+  }
+  .drawer.open { display: flex; }
+  .drawer-sheet {
+    width: min(1040px, 98vw); max-height: 82vh; overflow-y: auto;
+    background: linear-gradient(180deg, rgba(16, 14, 24, 0.96), rgba(8, 10, 18, 0.98));
+    border: 1.5px solid rgba(253, 224, 71, 0.45);
+    border-bottom: none; border-radius: 24px 24px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -16px 50px rgba(0,0,0,0.7);
+  }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .drawer-head h2 {
+    font-size: 1.2rem; font-weight: 900;
+    background: linear-gradient(90deg, #fbcfe8, #fde047, #6ee7b7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px;
+  }
+  .w-card {
+    display: flex; flex-direction: column; text-decoration: none; color: #f8fafc;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .w-card:hover { transform: translateY(-3px); border-color: #fde047; }
+  .w-card img { width: 100%; height: 128px; object-fit: cover; background: #151828; }
+  .w-card .w-fallback {
+    width: 100%; height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px; text-align: center; font-weight: 800; font-size: 14px;
+    background: linear-gradient(135deg, rgba(244,114,182,0.22), rgba(250,204,21,0.18), rgba(16,185,129,0.2));
+  }
+  .w-card .w-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .w-card .w-brand { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #fde047; font-weight: 800; }
+  .w-card .w-title { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .w-card .w-note { font-size: 11px; color: #cbd5e1; }
 </style>
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.js"}}
+</script>
 </head>
 <body>
-  <div class="aurora"></div>
-  <div class="spotlights">
-    <div class="beam b1"></div>
-    <div class="beam b2"></div>
-    <div class="beam b3"></div>
+  <canvas id="world3d"></canvas>
+  <canvas id="fx2d"></canvas>
+  <div class="fog-edge"></div>
+
+  <!-- TOP ANIMATED COUNTDOWN MARQUEE -->
+  <div class="marquee-bar" aria-label="Live Countdowns">
+    <div class="marquee-track" id="marquee-track"></div>
   </div>
-  <canvas id="fx"></canvas>
-  <div class="icicles-top"></div>
-  <div class="fog-layer"></div>
-  <div class="fog-layer fog-2"></div>
 
-  <main class="stage">
-    <div class="top-bar">
-      <span class="badge live-dot">LIVE EDITION <strong>v2</strong></span>
-      <span class="badge">Next festive drop refresh in <strong id="refresh-sec">15</strong>s</span>
-      <span class="badge">Tap/click anywhere to launch fireworks</span>
+  <!-- COMPACT FLOATING HUD -->
+  <div class="hud-top">
+    <div class="hud-group">
+      <span class="pill"><span class="dot-live"></span>DROP v3 &bull; 3D WORLD</span>
+      <button class="pill" id="btn-refresh" title="Toggle 15s auto-refresh">Refresh in <span id="ref-sec">15</span>s</button>
     </div>
-
-    <div class="ball-drop-wrap">
-      <div class="ball-pole"></div>
-      <div class="crystal-ball">2027</div>
+    <div class="hud-group">
+      <button class="pill gold" id="btn-sound">&#9835; Tap for Music &amp; SFX</button>
+      <button class="pill green" id="btn-firework">Launch Finale</button>
     </div>
+  </div>
 
-    <header>
-      <h1>2027 NEW YEAR &amp; NOA'S BIRTHDAY</h1>
-      <p class="subtitle">Austin &bull; Mountain Time &bull; California &bull; Jan 13 Birthday Celebration</p>
-    </header>
+  <div id="tour-caption">Touring: Louis Vuitton Stacked-Trunk Tower &amp; 2027 Plaza</div>
 
-    <div id="celebration-banner">HAPPY NEW YEAR 2027!</div>
+  <!-- SLIM BOTTOM DOCK -->
+  <div class="dock">
+    <button class="pill gold" id="open-wishlist">NOA's Jan 13 Wishlist (13)</button>
+    <button class="pill green" id="open-worlds">Fly Into Your 3D Worlds</button>
+    <button class="pill" data-stop="0">LV Tower</button>
+    <button class="pill" data-stop="1">Swirly Cakes</button>
+    <button class="pill" data-stop="2">Ralph's Coffee &amp; Bears</button>
+    <button class="pill" data-stop="3">Fire &amp; Ice Waterfalls</button>
+    <button class="pill" data-stop="4">Gold &amp; Money Sky</button>
+  </div>
 
-    <section class="grid">
-      <article class="card austin" id="card-austin">
-        <span class="card-tag">Central Time (CST)</span>
-        <h2>Austin, Texas</h2>
-        <div class="zone-sub">First to 2027 &bull; Midnight CST</div>
-        <div class="digits" id="digits-austin"></div>
-        <div class="local-time" id="clock-austin"></div>
-      </article>
-
-      <article class="card mountain" id="card-mountain">
-        <span class="card-tag">Mountain Time (MST)</span>
-        <h2>Denver / El Paso / Phoenix</h2>
-        <div class="zone-sub">In Between &bull; Midnight MST</div>
-        <div class="digits" id="digits-mountain"></div>
-        <div class="local-time" id="clock-mountain"></div>
-      </article>
-
-      <article class="card california" id="card-california">
-        <span class="card-tag">Pacific Time (PST)</span>
-        <h2>California</h2>
-        <div class="zone-sub">West Coast &bull; Midnight PST</div>
-        <div class="digits" id="digits-california"></div>
-        <div class="local-time" id="clock-california"></div>
-      </article>
-
-      <article class="card noa" id="card-noa">
-        <span class="card-tag">Birthday Countdown</span>
-        <h2>NOA's Birthday</h2>
-        <div class="zone-sub">January 13, 2027</div>
-        <div class="digits" id="digits-noa"></div>
-        <div class="cake-row">
-          <span class="candle-flame"></span>
-          <span class="candle-flame" style="animation-delay:0.08s"></span>
-          <span class="candle-flame" style="animation-delay:0.15s"></span>
-          <span>Make a wish for NOA on Jan 13!</span>
-        </div>
-      </article>
-    </section>
-
-    <div class="drop-ticker">
-      NEW IN DROP v2: Crystal 2027 Ball Drop &bull; Rising Sky Lanterns &bull; NOA Birthday Balloons &bull; Dancing Flames &amp; Frozen Icicles &bull; Click-to-Launch Fireworks!
+  <!-- DRAWER: NOA'S WISHLIST -->
+  <div class="drawer" id="drawer-wishlist">
+    <div class="drawer-sheet">
+      <div class="drawer-head">
+        <h2>NOA's Birthday Wishlist &bull; Jan 13, 2027</h2>
+        <button class="pill" data-close>Close</button>
+      </div>
+      <div class="cards-grid" id="wishlist-grid"></div>
     </div>
+  </div>
 
-    <div class="elements-strip">
-      <span class="chip">Multi-Stage Fireworks</span>
-      <span class="chip">Sparkling Snow</span>
-      <span class="chip">Dancing Flames</span>
-      <span class="chip">Ice Crystals &amp; Icicles</span>
-      <span class="chip">Twin Waterfalls</span>
-      <span class="chip">Steam &amp; Fog</span>
-      <span class="chip">Sky Lanterns</span>
-      <span class="chip">Birthday Balloons</span>
+  <!-- DRAWER: EXISTING 3D WORLDS ON WAVESHOPS -->
+  <div class="drawer" id="drawer-worlds">
+    <div class="drawer-sheet">
+      <div class="drawer-head">
+        <h2>Fly Into Existing Waveshops 3D Worlds</h2>
+        <button class="pill" data-close>Close</button>
+      </div>
+      <div class="cards-grid" id="worlds-grid"></div>
     </div>
-  </main>
+  </div>
 
 <script>
-// === AUTO-REFRESH EVERY 15 SECONDS ===
-const REFRESH_SECONDS = 15;
-let refreshLeft = REFRESH_SECONDS;
-const refreshEl = document.getElementById("refresh-sec");
+// === 1. AUTO-REFRESH EVERY 15 SECONDS (WITH PAUSE TOGGLE) ===
+let refreshLeft = 15;
+let refreshPaused = false;
+const refSecEl = document.getElementById("ref-sec");
+const btnRefresh = document.getElementById("btn-refresh");
+btnRefresh.addEventListener("click", () => {
+  refreshPaused = !refreshPaused;
+  btnRefresh.innerHTML = refreshPaused
+    ? "Auto-Refresh Paused (Tap to resume)"
+    : `Refresh in <span id="ref-sec">${refreshLeft}</span>s`;
+});
 setInterval(() => {
+  if (refreshPaused) return;
   refreshLeft -= 1;
-  if (refreshEl) refreshEl.textContent = Math.max(0, refreshLeft);
-  if (refreshLeft <= 0) window.location.replace(window.location.pathname + "?t=" + Date.now());
+  const s = document.getElementById("ref-sec");
+  if (s) s.textContent = Math.max(0, refreshLeft);
+  if (refreshLeft <= 0) {
+    window.location.replace(window.location.pathname + "?t=" + Date.now());
+  }
 }, 1000);
 
-// === COUNTDOWNS ===
+// === 2. LIVE COUNTDOWN MARQUEE (AUSTIN, MOUNTAIN, CALIFORNIA, NOA JAN 13) ===
 const TARGETS = [
-  { id: "austin",     target: Date.parse("2027-01-01T06:00:00Z"), tz: "America/Chicago",     celebrate: "HAPPY NEW YEAR 2027, AUSTIN!", showDays: false },
-  { id: "mountain",   target: Date.parse("2027-01-01T07:00:00Z"), tz: "America/Denver",      celebrate: "HAPPY NEW YEAR 2027, MOUNTAIN TIME!", showDays: false },
-  { id: "california", target: Date.parse("2027-01-01T08:00:00Z"), tz: "America/Los_Angeles", celebrate: "HAPPY NEW YEAR 2027, CALIFORNIA!", showDays: false },
-  { id: "noa",        target: Date.parse("2027-01-13T06:00:00Z"), tz: "America/Chicago",     celebrate: "HAPPY BIRTHDAY NOA!", showDays: true }
+  { id: "austin",     cls: "austin",     name: "AUSTIN (CST)",          target: Date.parse("2027-01-01T06:00:00Z"), cel: "HAPPY NEW YEAR 2027 AUSTIN!", showDays: false },
+  { id: "mountain",   cls: "mountain",   name: "MOUNTAIN (MST)",        target: Date.parse("2027-01-01T07:00:00Z"), cel: "HAPPY NEW YEAR 2027 MOUNTAIN!", showDays: false },
+  { id: "california", cls: "california", name: "CALIFORNIA (PST)",      target: Date.parse("2027-01-01T08:00:00Z"), cel: "HAPPY NEW YEAR 2027 CALIFORNIA!", showDays: false },
+  { id: "noa",        cls: "noa",        name: "NOA'S BIRTHDAY (JAN 13)", target: Date.parse("2027-01-13T06:00:00Z"), cel: "HAPPY BIRTHDAY NOA!", showDays: true }
 ];
-
-let megaFinale = false;
 
 function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, "0"); }
-function renderUnit(val, lbl) {
-  return `<div class="unit"><div class="num">${val}</div><div class="lbl">${lbl}</div></div>`;
+function fmtCountdown(t, now) {
+  const diff = t.target - now;
+  if (diff <= 0) {
+    const e = Math.floor(-diff / 1000);
+    return `${t.cel} (+${pad(e/3600)}:${pad((e%3600)/60)}:${pad(e%60)})`;
+  }
+  const s = Math.floor(diff / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (t.showDays || d > 0) ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(sec)}s` : `${pad(h)}:${pad(m)}:${pad(sec)}`;
 }
 
-function updateCountdowns() {
+const marqueeTrack = document.getElementById("marquee-track");
+function buildMarquee() {
+  const makeHalf = () => TARGETS.map(t =>
+    `<span class="m-item ${t.cls}"><span class="m-label">${t.name}</span><span class="m-time" data-cid="${t.id}">--:--:--</span></span><span class="m-sep">&#10022;</span>`
+  ).join("");
+  marqueeTrack.innerHTML = makeHalf() + makeHalf();
+}
+buildMarquee();
+
+function tickCountdowns() {
   const now = Date.now();
-  const celebratingNames = [];
-  megaFinale = false;
-
   for (const t of TARGETS) {
-    const diff = t.target - now;
-    const card = document.getElementById("card-" + t.id);
-    const digits = document.getElementById("digits-" + t.id);
-    const clock = document.getElementById("clock-" + t.id);
-
-    if (t.id !== "noa" && clock) {
-      try {
-        const fmt = new Intl.DateTimeFormat("en-US", {
-          timeZone: t.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
-        });
-        clock.textContent = "Local time: " + fmt.format(new Date(now));
-      } catch (e) {}
-    }
-
-    if (diff <= 0) {
-      card.classList.add("celebrating");
-      celebratingNames.push(t.celebrate);
-      const elapsedSec = Math.floor(-diff / 1000);
-      const eh = Math.floor(elapsedSec / 3600);
-      const em = Math.floor((elapsedSec % 3600) / 60);
-      const es = elapsedSec % 60;
-      digits.innerHTML = `<div class="celebrate-msg">${t.celebrate}<div style="font-size:0.84rem;color:#fef9c3;margin-top:6px;">+${pad(eh)}:${pad(em)}:${pad(es)} into 2027</div></div>`;
-      if (elapsedSec < 600) megaFinale = true;
-    } else {
-      card.classList.remove("celebrating");
-      const totalSec = Math.floor(diff / 1000);
-      const d = Math.floor(totalSec / 86400);
-      const h = Math.floor((totalSec % 86400) / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-      if (t.showDays || d > 0) {
-        digits.innerHTML = renderUnit(d, "Days") + renderUnit(pad(h), "Hrs") + renderUnit(pad(m), "Min") + renderUnit(pad(s), "Sec");
-      } else {
-        digits.innerHTML = renderUnit(pad(h), "Hrs") + renderUnit(pad(m), "Min") + renderUnit(pad(s), "Sec");
-      }
-      if (t.id !== "noa" && totalSec <= 90) megaFinale = true;
-    }
+    const txt = fmtCountdown(t, now);
+    document.querySelectorAll(`[data-cid="${t.id}"]`).forEach(el => { el.textContent = txt; });
   }
+}
+tickCountdowns();
+setInterval(tickCountdowns, 250);
 
-  const banner = document.getElementById("celebration-banner");
-  if (celebratingNames.length > 0) {
-    banner.textContent = celebratingNames[celebratingNames.length - 1];
-    banner.classList.add("active");
+// === 3. WEB AUDIO FESTIVE MUSIC + FIREWORK / CHAMPAGNE / COIN SOUND EFFECTS ===
+let audioCtx = null;
+let soundOn = false;
+let musicTimer = null;
+const btnSound = document.getElementById("btn-sound");
+
+// Celebratory New Year + Birthday chime/synth notes (Hz)
+const MELODY = [
+  // Auld Lang Syne festive motif + Happy Birthday celebration motif
+  392.00, 523.25, 523.25, 523.25, 659.25, 587.33, 523.25, 587.33,
+  659.25, 523.25, 523.25, 659.25, 783.99, 880.00, 880.00, 783.99,
+  659.25, 659.25, 523.25, 587.33, 523.25, 587.33, 659.25, 523.25,
+  440.00, 440.00, 392.00, 523.25, 587.33, 659.25, 783.99, 1046.50
+];
+const BASS = [130.81, 130.81, 146.83, 196.00, 164.81, 174.61, 196.00, 130.81];
+let stepIdx = 0;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playNote(freq, dur, type = "triangle", vol = 0.08) {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + dur + 0.03);
+}
+
+window.playFireworkSFX = function(big = false) {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  // Boom + crackle filtered noise
+  const dur = big ? 0.85 : 0.55;
+  const bufSize = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) {
+    const env = Math.pow(1 - i / bufSize, big ? 1.8 : 2.3);
+    data[i] = (Math.random() * 2 - 1) * env;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(big ? 900 : 1200, now);
+  filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(big ? 0.24 : 0.14, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+  src.start(now);
+
+  // Sparkle chime shimmer
+  playNote(1318.5 + Math.random() * 700, 0.22, "sine", 0.035);
+};
+
+window.playChampagnePop = function() {
+  if (!audioCtx || !soundOn) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(190, now);
+  osc.frequency.exponentialRampToValueAtTime(640, now + 0.065);
+  gain.gain.setValueAtTime(0.28, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.1);
+  setTimeout(() => playNote(1046.5, 0.35, "sine", 0.06), 70);
+  setTimeout(() => playNote(1318.5, 0.35, "sine", 0.06), 140);
+  setTimeout(() => playNote(1567.98, 0.45, "sine", 0.06), 210);
+};
+
+function startMusic() {
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = setInterval(() => {
+    if (!soundOn || !audioCtx) return;
+    const f = MELODY[stepIdx % MELODY.length];
+    playNote(f, 0.38, "triangle", 0.065);
+    playNote(f * 2, 0.22, "sine", 0.022);
+    if (stepIdx % 4 === 0) {
+      const b = BASS[(stepIdx / 4) % BASS.length];
+      playNote(b, 0.75, "sine", 0.075);
+    }
+    stepIdx++;
+  }, 340);
+}
+
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem("nye2027_sound", on ? "1" : "0"); } catch (e) {}
+  if (on) {
+    ensureAudio();
+    startMusic();
+    window.playChampagnePop();
+    btnSound.innerHTML = "&#9835; Music &amp; SFX: ON";
   } else {
-    banner.classList.remove("active");
+    if (musicTimer) clearInterval(musicTimer);
+    btnSound.innerHTML = "&#9835; Music &amp; SFX: OFF";
   }
 }
 
-updateCountdowns();
-setInterval(updateCountdowns, 250);
+btnSound.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setSound(!soundOn);
+});
+// Auto-arm audio on first tap anywhere if they previously turned it on
+window.addEventListener("pointerdown", () => {
+  if (!soundOn) {
+    try {
+      if (localStorage.getItem("nye2027_sound") === "1") setSound(true);
+    } catch (e) {}
+  }
+}, { once: true });
 
-// === CANVAS FESTIVE ENGINE v2 ===
-const canvas = document.getElementById("fx");
-const ctx = canvas.getContext("2d");
-let W = 0, H = 0;
-
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resize);
-resize();
-
-// Twinkling stars
-const stars = Array.from({ length: 160 }, () => ({
-  x: Math.random(), y: Math.random() * 0.68,
-  r: 0.6 + Math.random() * 1.7,
-  phase: Math.random() * Math.PI * 2,
-  speed: 0.018 + Math.random() * 0.032
-}));
-
-// Sparkling Snowflakes
-const snow = Array.from({ length: 175 }, () => ({
-  x: Math.random() * W, y: Math.random() * H,
-  r: 1.2 + Math.random() * 3.0,
-  vy: 0.55 + Math.random() * 1.5,
-  vx: (Math.random() - 0.5) * 0.75,
-  twinkle: Math.random() * Math.PI * 2,
-  sparkle: Math.random() > 0.48
-}));
-
-// Floating Sky Lanterns
-const lanterns = Array.from({ length: 14 }, () => spawnLantern(true));
-function spawnLantern(randomY) {
-  return {
-    x: W * (0.08 + Math.random() * 0.84),
-    y: randomY ? Math.random() * H : H + 40 + Math.random() * 60,
-    vy: -(0.35 + Math.random() * 0.5),
-    sway: Math.random() * Math.PI * 2,
-    size: 11 + Math.random() * 10
-  };
-}
-
-// NOA Birthday Balloons
-const BALLOON_COLORS = ["#f472b6", "#fde047", "#38bdf8", "#c084fc", "#4ade80", "#fb923c"];
-const balloons = Array.from({ length: 12 }, () => spawnBalloon(true));
-function spawnBalloon(randomY) {
-  return {
-    x: W * (0.1 + Math.random() * 0.8),
-    y: randomY ? Math.random() * H : H + 60 + Math.random() * 120,
-    vy: -(0.55 + Math.random() * 0.75),
-    sway: Math.random() * Math.PI * 2,
-    r: 14 + Math.random() * 10,
-    color: BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)]
-  };
-}
-
-// Fire tongues + Embers (bottom-left)
-const embers = Array.from({ length: 95 }, () => spawnEmber(true));
-function spawnEmber(randomY) {
-  return {
-    x: Math.random() * (W * 0.42),
-    y: randomY ? H - Math.random() * 240 : H + 8,
-    vx: (Math.random() - 0.45) * 1.4,
-    vy: -(1.4 + Math.random() * 3.1),
-    r: 1.5 + Math.random() * 4.0,
-    life: Math.random(),
-    hue: 10 + Math.random() * 42
-  };
-}
-
-// Ice crystal shimmers (bottom-right)
-const iceParticles = Array.from({ length: 80 }, () => spawnIce(true));
-function spawnIce(randomY) {
-  return {
-    x: W * 0.58 + Math.random() * (W * 0.42),
-    y: randomY ? H - Math.random() * 250 : H + 10,
-    vx: (Math.random() - 0.5) * 0.65,
-    vy: -(0.55 + Math.random() * 1.5),
-    size: 3.5 + Math.random() * 7,
-    rot: Math.random() * Math.PI,
-    vrot: (Math.random() - 0.5) * 0.045,
-    alpha: 0.4 + Math.random() * 0.55
-  };
-}
-
-// Twin Waterfalls (left & right edges) + splash foam
-const waterDrops = Array.from({ length: 220 }, (_, i) => spawnWaterDrop(i % 2 === 0, true));
-function spawnWaterDrop(isLeft, randomY) {
-  const edgeX = isLeft ? (8 + Math.random() * 58) : (W - 66 + Math.random() * 58);
-  return {
-    isLeft,
-    x: edgeX,
-    y: randomY ? Math.random() * H : -Math.random() * 40,
-    vy: 6 + Math.random() * 7,
-    len: 16 + Math.random() * 28,
-    alpha: 0.28 + Math.random() * 0.5
-  };
-}
-
-// Rising Steam plumes
-const steamPuffs = Array.from({ length: 65 }, () => spawnSteam(true));
-function spawnSteam(randomY) {
-  const zone = Math.random();
-  let x;
-  if (zone < 0.35) x = 10 + Math.random() * 140;
-  else if (zone < 0.7) x = W - 150 + Math.random() * 140;
-  else x = W * 0.18 + Math.random() * (W * 0.64);
-  return {
-    x,
-    y: randomY ? H - Math.random() * 210 : H - 8,
-    vx: (Math.random() - 0.5) * 0.7,
-    vy: -(0.5 + Math.random() * 1.05),
-    r: 20 + Math.random() * 42,
-    alpha: 0.09 + Math.random() * 0.16
-  };
-}
-
-// Multi-Stage Fireworks
-const rockets = [];
-const sparks = [];
-const rings = [];
-const FW_PALETTES = [
-  ["#fde047", "#fb923c", "#ffffff"],
-  ["#38bdf8", "#818cf8", "#e0f2fe"],
-  ["#f472b6", "#fb7185", "#fde047"],
-  ["#4ade80", "#2dd4bf", "#fef08a"],
-  ["#c084fc", "#f472b6", "#38bdf8"],
-  ["#facc15", "#f97316", "#ef4444"]
+// === 4. NOA'S WISHLIST & EXISTING 3D WORLDS DRAWERS ===
+const WISHLIST = [
+  { brand: "Rimowa", title: "Original Cabin Suitcase (Silver)", note: "Travel icon", img: "2027-assets/rimowa.jpg", url: "https://www.rimowa.com/us/en/luggage/colour/silver/cabin/97353004.html" },
+  { brand: "Goyard", title: "Goyardine Reversible Mini Anjou (Black)", note: "Signature tote", img: "2027-assets/goyard.jpg", url: "https://www.fashionphile.com/products/goyard-goyardine-reversible-mini-anjou-black-1996812" },
+  { brand: "Louis Vuitton", title: "Medium Ring Agenda Cover (Monogram)", note: "Classic LV planner", img: "2027-assets/lv_planner.jpg", url: "https://us.louisvuitton.com/eng-us/products/medium-ring-agenda-cover-monogram-000028/R20105" },
+  { brand: "Vintage Dior", title: "Vintage Dior Bag", note: "Curated vintage luxury", img: "2027-assets/vca_gems.jpg", url: "https://www.revolve.com/dp/FNEF-WY9145/?deeplink=true&source=appshare" },
+  { brand: "Abbode", title: "Custom Essentials Croc Pouch", note: "Letters: NG • Color: Espresso", img: "", url: "https://abbode.com/products/essentials-croc-pouch" },
+  { brand: "Saint Laurent", title: "YSL Gaby Vanity Large in Lambskin", note: "Quilted black & gold", img: "", url: "https://www.ysl.com/en-us/pr/gaby-vanity-large-in-lambskin-8515721EL071000.html" },
+  { brand: "CurrentBody", title: "Skin LED Hair Regrowth Helmet", note: "Red light beauty tech", img: "", url: "https://www.currentbody.us/products/currentbody-skin-led-hair-regrowth-device" },
+  { brand: "Free City", title: "Cotton Logo Sweatpants", note: "Pink Mushroom • Size XL", img: "", url: "https://www.bloomingdales.com/shop/product/free-city-cotton-logo-sweatpants?ID=4989769" },
+  { brand: "BÉIS", title: "The Carry-On Roller (Glossy Cobalt Blue)", note: "Glossy cobalt statement", img: "", url: "https://beistravel.com/products/the-carry-on-roller-in-glossy-cobalt-blue" },
+  { brand: "Alo Yoga", title: "Alo Recovery Boot (Rich Chestnut)", note: "Size W9", img: "", url: "https://www.aloyoga.com/products/a1125u-alo-recovery-boot-rich-chestnut" },
+  { brand: "Jellycat", title: "Luxe Bunny Phillipa", note: "Plush collectible", img: "2027-assets/polo_bears.jpg", url: "https://us.jellycat.com/luxe-bunny-phillipa/" },
+  { brand: "Jellycat", title: "Vallay Sheep", note: "Plush collectible", img: "", url: "https://us.jellycat.com/vallay-sheep/" },
+  { brand: "Jellycat", title: "Bisoux Poodle", note: "Plush collectible", img: "", url: "https://us.jellycat.com/bisoux-poodle/" }
 ];
 
-function launchRocket(targetX, targetY) {
-  const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
-  const x = targetX !== undefined ? targetX : W * (0.1 + Math.random() * 0.8);
-  const ty = targetY !== undefined ? targetY : H * (0.08 + Math.random() * 0.38);
-  rockets.push({
-    x,
-    y: H + 10,
-    vx: targetX !== undefined ? 0 : (Math.random() - 0.5) * 2.2,
-    vy: -(10 + Math.random() * 5.5),
-    targetY: ty,
-    palette,
-    style: Math.random() < 0.35 ? "ring" : (Math.random() < 0.5 ? "crackle" : "chrysanthemum")
-  });
+const WORLDS = [
+  { brand: "Louis Vuitton Theme", title: "Maison Wave (Stacked-Trunk Store)", note: "3D luxury trunk boutique", img: "worlds/trunk.webp", url: "city.html?at=trunk" },
+  { brand: "Luxury Night City", title: "Sand City Fly-Thru", note: "Canals, gondolas, waterfalls & sky dining", img: "worlds/city.webp", url: "city.html" },
+  { brand: "Dancing Fountains", title: "Fountain Lake & Wave Atelier", note: "Waterfalls & luxury atelier", img: "worlds/lake.webp", url: "city.html?at=lake" },
+  { brand: "Luxury Boutique", title: "Black Bag Room", note: "Walk-in designer bag gallery", img: "worlds/bagroom.webp", url: "city.html?at=bagroom" },
+  { brand: "Town & Outdoor Movie", title: "Maple Hollow Fly-Thru", note: "Walk-in neighborhood & outdoor cinema", img: "worlds/maple.webp", url: "maple.html" },
+  { brand: "Festive Village", title: "Holly & Pine Christmas Town", note: "Snowy holiday town tour", img: "worlds/xmas.webp", url: "xmas.html" }
+];
+
+function renderCards(containerId, items) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(it => `
+    <a class="w-card" href="${it.url}" target="_blank" rel="noopener">
+      ${it.img ? `<img src="${it.img}" alt="${it.title}" loading="lazy">` : `<div class="w-fallback">${it.brand}<br><span style="font-size:11px;font-weight:500;color:#fbcfe8;margin-top:4px">${it.note}</span></div>`}
+      <div class="w-body">
+        <span class="w-brand">${it.brand}</span>
+        <span class="w-title">${it.title}</span>
+        <span class="w-note">${it.note}</span>
+      </div>
+    </a>
+  `).join("");
+}
+renderCards("wishlist-grid", WISHLIST);
+renderCards("worlds-grid", WORLDS);
+
+const dWish = document.getElementById("drawer-wishlist");
+const dWorlds = document.getElementById("drawer-worlds");
+document.getElementById("open-wishlist").addEventListener("click", () => { dWish.classList.add("open"); refreshPaused = true; });
+document.getElementById("open-worlds").addEventListener("click", () => { dWorlds.classList.add("open"); refreshPaused = true; });
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => {
+  dWish.classList.remove("open"); dWorlds.classList.remove("open");
+}));
+[dWish, dWorlds].forEach(d => d.addEventListener("click", (e) => { if (e.target === d) d.classList.remove("open"); }));
+</script>
+
+<!-- === 5. FULL-BLEED 2D FESTIVE OVERLAY (FIREWORKS, SNOW, WATERFALL MIST, FLYING MULTI-CURRENCY BILLS) === -->
+<script>
+const fxCanvas = document.getElementById("fx2d");
+const fctx = fxCanvas.getContext("2d");
+let FW = 0, FH = 0;
+function resizeFX() { FW = fxCanvas.width = innerWidth; FH = fxCanvas.height = innerHeight; }
+addEventListener("resize", resizeFX);
+resizeFX();
+
+const snow = Array.from({ length: 140 }, () => ({
+  x: Math.random() * FW, y: Math.random() * FH,
+  r: 1.1 + Math.random() * 2.6, vy: 0.6 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 0.7,
+  tw: Math.random() * 6.28, sp: Math.random() > 0.45
+}));
+
+// Flying multi-currency bills & shimmering gold coins in 2D foreground depth
+const CURRENCIES = [
+  { sym: "$", code: "USD", bg: "#15803d", edge: "#86efac", txt: "#dcfce7" },
+  { sym: "€", code: "EUR", bg: "#1d4ed8", edge: "#93c5fd", txt: "#dbeafe" },
+  { sym: "£", code: "GBP", bg: "#7e22ce", edge: "#d8b4fe", txt: "#f3e8ff" },
+  { sym: "¥", code: "JPY", bg: "#b45309", edge: "#fde68a", txt: "#fef3c7" },
+  { sym: "₪", code: "ILS", bg: "#0f766e", edge: "#99f6e4", txt: "#ccfbf1" },
+  { sym: "₣", code: "CHF", bg: "#be123c", edge: "#fda4af", txt: "#ffe4e6" }
+];
+const bills = Array.from({ length: 28 }, () => spawnBill(true));
+function spawnBill(randY) {
+  const c = CURRENCIES[Math.floor(Math.random() * CURRENCIES.length)];
+  return {
+    c, x: Math.random() * FW, y: randY ? Math.random() * FH : -30,
+    vx: (Math.random() - 0.5) * 1.6, vy: 1.1 + Math.random() * 1.8,
+    rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.06,
+    w: 34 + Math.random() * 14, h: 16 + Math.random() * 6,
+    flip: Math.random() * 6.28
+  };
 }
 
-function explode(x, y, palette, style) {
-  const count = style === "ring" ? 44 : (58 + Math.floor(Math.random() * 38));
-  if (style === "ring") {
-    rings.push({ x, y, r: 8, maxR: 95 + Math.random() * 45, alpha: 0.9, color: palette[0] });
-  }
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
-    const speed = style === "ring" ? (3.8 + Math.random() * 0.8) : (1.6 + Math.random() * 6.4);
+const rockets = [], sparks = [];
+const PAL = [
+  ["#fde047","#fb923c","#ffffff"],
+  ["#f472b6","#fbcfe8","#fde047"],
+  ["#38bdf8","#818cf8","#e0f2fe"],
+  ["#34d399","#fde047","#ffffff"],
+  ["#c084fc","#f472b6","#38bdf8"]
+];
+
+window.launchFirework2D = function(tx, ty, big = false) {
+  const p = PAL[Math.floor(Math.random() * PAL.length)];
+  rockets.push({
+    x: tx ?? FW * (0.1 + Math.random() * 0.8), y: FH + 10,
+    vx: tx ? 0 : (Math.random() - 0.5) * 2.2, vy: -(10 + Math.random() * 5),
+    ty: ty ?? FH * (0.12 + Math.random() * 0.35), p, big
+  });
+};
+
+function boom2D(x, y, p, big) {
+  const n = big ? 80 : 48;
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.2;
+    const sp = 1.8 + Math.random() * (big ? 7.2 : 5.4);
     sparks.push({
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      alpha: 1,
-      decay: 0.01 + Math.random() * 0.014,
-      color: palette[Math.floor(Math.random() * palette.length)],
-      r: 1.6 + Math.random() * 2.5,
-      crackle: style === "crackle" && Math.random() < 0.25
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      a: 1, d: 0.012 + Math.random() * 0.015,
+      c: p[Math.floor(Math.random() * p.length)], r: 1.5 + Math.random() * 2.5
     });
   }
+  if (window.playFireworkSFX) window.playFireworkSFX(big);
 }
 
-// Click/tap anywhere to launch a firework!
-window.addEventListener("pointerdown", (e) => {
-  const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
-  explode(e.clientX, e.clientY, palette, Math.random() < 0.4 ? "ring" : "crackle");
+document.getElementById("btn-firework").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (window.playChampagnePop) window.playChampagnePop();
+  for (let i = 0; i < 6; i++) setTimeout(() => window.launchFirework2D(undefined, undefined, true), i * 160);
 });
 
-let frame = 0;
-function tick() {
-  frame++;
-  ctx.clearRect(0, 0, W, H);
+let fTick = 0;
+function loop2D() {
+  fTick++;
+  fctx.clearRect(0, 0, FW, FH);
 
-  // 1. Twinkling stars
-  for (const s of stars) {
-    s.phase += s.speed;
-    const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
-    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  if (fTick % 36 === 0) window.launchFirework2D();
 
-  // 2. Floating Sky Lanterns
-  for (const l of lanterns) {
-    l.y += l.vy;
-    l.sway += 0.02;
-    l.x += Math.sin(l.sway) * 0.4;
-    if (l.y < -40) Object.assign(l, spawnLantern(false));
-    const lg = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.size * 1.9);
-    lg.addColorStop(0, "rgba(254, 240, 138, 0.85)");
-    lg.addColorStop(0.45, "rgba(251, 146, 60, 0.42)");
-    lg.addColorStop(1, "rgba(251, 146, 60, 0)");
-    ctx.fillStyle = lg;
-    ctx.beginPath();
-    ctx.arc(l.x, l.y, l.size * 1.9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255, 237, 213, 0.9)";
-    ctx.beginPath();
-    ctx.roundRect(l.x - l.size * 0.42, l.y - l.size * 0.55, l.size * 0.84, l.size * 1.1, 4);
-    ctx.fill();
-  }
-
-  // 3. NOA Birthday Balloons
-  for (const b of balloons) {
-    b.y += b.vy;
-    b.sway += 0.025;
-    b.x += Math.sin(b.sway) * 0.55;
-    if (b.y < -80) Object.assign(b, spawnBalloon(false));
-    ctx.save();
-    ctx.globalAlpha = 0.52;
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(b.x, b.y + b.r * 1.15);
-    ctx.quadraticCurveTo(b.x + Math.sin(b.sway) * 8, b.y + b.r * 2.1, b.x - 4, b.y + b.r * 3.1);
-    ctx.stroke();
-    ctx.fillStyle = b.color;
-    ctx.beginPath();
-    ctx.ellipse(b.x, b.y, b.r * 0.85, b.r * 1.1, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.beginPath();
-    ctx.ellipse(b.x - b.r * 0.28, b.y - b.r * 0.35, b.r * 0.18, b.r * 0.3, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // 4. Twin Waterfalls on edges + splash glow
-  for (const d of waterDrops) {
-    d.y += d.vy;
-    if (d.y > H + 20) Object.assign(d, spawnWaterDrop(d.isLeft, false));
-    const grad = ctx.createLinearGradient(d.x, d.y - d.len, d.x, d.y);
-    grad.addColorStop(0, "rgba(125, 211, 252, 0)");
-    grad.addColorStop(1, `rgba(186, 230, 253, ${d.alpha})`);
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(d.x, d.y - d.len);
-    ctx.lineTo(d.x, d.y);
-    ctx.stroke();
-  }
-
-  // 5. Dancing Fire Flames + Embers (bottom-left)
-  const fireGrad = ctx.createRadialGradient(W * 0.18, H, 12, W * 0.18, H, W * 0.4);
-  fireGrad.addColorStop(0, "rgba(255, 130, 25, 0.42)");
-  fireGrad.addColorStop(0.5, "rgba(239, 68, 68, 0.18)");
-  fireGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
-  ctx.fillStyle = fireGrad;
-  ctx.fillRect(0, H - 320, W * 0.58, 320);
-
-  // Layered flickering flame tongues
-  for (let i = 0; i < 9; i++) {
-    const fx = W * (0.04 + i * 0.042);
-    const fh = 55 + Math.sin(frame * 0.12 + i * 1.7) * 22 + (i % 2) * 18;
-    const fw = 22 + (i % 3) * 8;
-    const fg = ctx.createLinearGradient(fx, H, fx, H - fh);
-    fg.addColorStop(0, "rgba(254, 240, 138, 0.55)");
-    fg.addColorStop(0.45, "rgba(251, 146, 60, 0.42)");
-    fg.addColorStop(1, "rgba(239, 68, 68, 0)");
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.moveTo(fx - fw, H);
-    ctx.quadraticCurveTo(fx - fw * 0.4, H - fh * 0.65, fx + Math.sin(frame * 0.15 + i) * 8, H - fh);
-    ctx.quadraticCurveTo(fx + fw * 0.4, H - fh * 0.65, fx + fw, H);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  for (const e of embers) {
-    e.x += e.vx + Math.sin(frame * 0.05 + e.y * 0.03) * 0.55;
-    e.y += e.vy;
-    e.life -= 0.011;
-    if (e.life <= 0 || e.y < H - 340) Object.assign(e, spawnEmber(false));
-    ctx.fillStyle = `hsla(${e.hue}, 100%, 62%, ${Math.max(0, e.life)})`;
-    ctx.shadowColor = `hsla(${e.hue}, 100%, 55%, 0.85)`;
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, e.r * Math.max(0.3, e.life), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.shadowBlur = 0;
-
-  // 6. Sculpted Ice Spires + Crystals (bottom-right)
-  const iceGrad = ctx.createRadialGradient(W * 0.82, H, 12, W * 0.82, H, W * 0.4);
-  iceGrad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
-  iceGrad.addColorStop(0.5, "rgba(125, 211, 252, 0.15)");
-  iceGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-  ctx.fillStyle = iceGrad;
-  ctx.fillRect(W * 0.42, H - 320, W * 0.58, 320);
-
-  for (let i = 0; i < 8; i++) {
-    const ix = W * (0.64 + i * 0.046);
-    const ih = 45 + (i % 3) * 26 + Math.sin(frame * 0.04 + i) * 4;
-    const iw = 14 + (i % 2) * 8;
-    const ig = ctx.createLinearGradient(ix, H, ix, H - ih);
-    ig.addColorStop(0, "rgba(56, 189, 248, 0.45)");
-    ig.addColorStop(0.7, "rgba(186, 230, 253, 0.55)");
-    ig.addColorStop(1, "rgba(255, 255, 255, 0.7)");
-    ctx.fillStyle = ig;
-    ctx.beginPath();
-    ctx.moveTo(ix - iw, H);
-    ctx.lineTo(ix, H - ih);
-    ctx.lineTo(ix + iw, H);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  for (const c of iceParticles) {
-    c.x += c.vx;
-    c.y += c.vy;
-    c.rot += c.vrot;
-    if (c.y < H - 330) Object.assign(c, spawnIce(false));
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(c.rot);
-    ctx.strokeStyle = `rgba(186, 230, 253, ${c.alpha})`;
-    ctx.fillStyle = `rgba(224, 242, 254, ${c.alpha * 0.35})`;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(0, -c.size);
-    ctx.lineTo(c.size * 0.65, 0);
-    ctx.lineTo(0, c.size);
-    ctx.lineTo(-c.size * 0.65, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 7. Rising Steam Puffs
-  for (const st of steamPuffs) {
-    st.x += st.vx;
-    st.y += st.vy;
-    st.r += 0.14;
-    st.alpha -= 0.00055;
-    if (st.alpha <= 0 || st.y < H - 310) Object.assign(st, spawnSteam(false));
-    const sg = ctx.createRadialGradient(st.x, st.y, 2, st.x, st.y, st.r);
-    sg.addColorStop(0, `rgba(226, 242, 255, ${st.alpha})`);
-    sg.addColorStop(1, "rgba(226, 242, 255, 0)");
-    ctx.fillStyle = sg;
-    ctx.beginPath();
-    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // 8. Multi-Stage Fireworks
-  const launchInterval = megaFinale ? 12 : 30;
-  if (frame % launchInterval === 0 || (megaFinale && Math.random() < 0.07)) {
-    launchRocket();
-  }
+  // Fireworks
   for (let i = rockets.length - 1; i >= 0; i--) {
     const r = rockets[i];
-    r.x += r.vx;
-    r.y += r.vy;
-    r.vy += 0.08;
-    ctx.fillStyle = "#fff";
-    ctx.shadowColor = r.palette[0];
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    if (r.y <= r.targetY || r.vy >= -1.2) {
-      explode(r.x, r.y, r.palette, r.style);
-      rockets.splice(i, 1);
-    }
-  }
-  for (let i = rings.length - 1; i >= 0; i--) {
-    const rg = rings[i];
-    rg.r += 3.2;
-    rg.alpha -= 0.025;
-    if (rg.alpha <= 0 || rg.r > rg.maxR) { rings.splice(i, 1); continue; }
-    ctx.strokeStyle = rg.color;
-    ctx.globalAlpha = rg.alpha;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
-    ctx.stroke();
+    r.x += r.vx; r.y += r.vy; r.vy += 0.085;
+    fctx.fillStyle = "#fff";
+    fctx.beginPath(); fctx.arc(r.x, r.y, 2.5, 0, 6.28); fctx.fill();
+    if (r.y <= r.ty || r.vy >= -1) { boom2D(r.x, r.y, r.p, r.big); rockets.splice(i, 1); }
   }
   for (let i = sparks.length - 1; i >= 0; i--) {
-    const p = sparks[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vx *= 0.984;
-    p.vy = p.vy * 0.984 + 0.055;
-    p.alpha -= p.decay;
-    if (p.alpha <= 0) {
-      if (p.crackle) {
-        for (let k = 0; k < 5; k++) {
-          const a = Math.random() * Math.PI * 2;
-          sparks.push({
-            x: p.x, y: p.y,
-            vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8,
-            alpha: 0.9, decay: 0.04, color: "#ffffff", r: 1.4, crackle: false
-          });
-        }
-      }
-      sparks.splice(i, 1);
-      continue;
-    }
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 9;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
+    const s = sparks[i];
+    s.x += s.vx; s.y += s.vy; s.vx *= 0.985; s.vy = s.vy * 0.985 + 0.055; s.a -= s.d;
+    if (s.a <= 0) { sparks.splice(i, 1); continue; }
+    fctx.globalAlpha = s.a; fctx.fillStyle = s.c;
+    fctx.beginPath(); fctx.arc(s.x, s.y, s.r, 0, 6.28); fctx.fill();
   }
-  ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
+  fctx.globalAlpha = 1;
 
-  // 9. Sparkling Snow
-  for (const f of snow) {
-    f.y += f.vy;
-    f.x += f.vx + Math.sin(frame * 0.015 + f.twinkle) * 0.35;
-    f.twinkle += 0.075;
-    if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
-    if (f.x > W + 10) f.x = -10;
-    if (f.x < -10) f.x = W + 10;
-    const glint = f.sparkle ? (0.5 + 0.5 * Math.sin(f.twinkle)) : 0.7;
-    ctx.fillStyle = `rgba(255, 255, 255, ${(0.35 + glint * 0.65).toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fill();
-    if (f.sparkle && glint > 0.85) {
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.9)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(f.x - 4.5, f.y); ctx.lineTo(f.x + 4.5, f.y);
-      ctx.moveTo(f.x, f.y - 4.5); ctx.lineTo(f.x, f.y + 4.5);
-      ctx.stroke();
+  // Flying multi-currency bills
+  for (const b of bills) {
+    b.y += b.vy; b.x += b.vx + Math.sin(fTick * 0.03 + b.flip) * 0.8;
+    b.rot += b.vrot; b.flip += 0.06;
+    if (b.y > FH + 30) Object.assign(b, spawnBill(false));
+    fctx.save();
+    fctx.translate(b.x, b.y);
+    fctx.rotate(b.rot);
+    fctx.scale(1, Math.max(0.25, Math.abs(Math.cos(b.flip))));
+    fctx.globalAlpha = 0.78;
+    fctx.fillStyle = b.c.bg;
+    fctx.strokeStyle = b.c.edge;
+    fctx.lineWidth = 1.4;
+    fctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+    fctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+    fctx.fillStyle = b.c.txt;
+    fctx.font = "bold 11px system-ui, sans-serif";
+    fctx.textAlign = "center"; fctx.textBaseline = "middle";
+    fctx.fillText(b.c.sym + "100", 0, 0.5);
+    fctx.restore();
+  }
+  fctx.globalAlpha = 1;
+
+  // Sparkling snow
+  for (const s of snow) {
+    s.y += s.vy; s.x += s.vx + Math.sin(fTick * 0.015 + s.tw) * 0.35; s.tw += 0.08;
+    if (s.y > FH + 8) { s.y = -8; s.x = Math.random() * FW; }
+    if (s.x > FW + 8) s.x = -8; else if (s.x < -8) s.x = FW + 8;
+    const g = s.sp ? (0.5 + 0.5 * Math.sin(s.tw)) : 0.7;
+    fctx.fillStyle = `rgba(255,255,255,${(0.35 + g * 0.65).toFixed(2)})`;
+    fctx.beginPath(); fctx.arc(s.x, s.y, s.r, 0, 6.28); fctx.fill();
+  }
+  requestAnimationFrame(loop2D);
+}
+loop2D();
+</script>
+
+<!-- === 6. LIVE MOVING, TOURING, UNFOLDING 3D THREE.JS FESTIVE WORLD === -->
+<script type="module">
+import * as THREE from "three";
+
+const canvas = document.getElementById("world3d");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.22;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060a1a);
+scene.fog = new THREE.FogExp2(0x0a1026, 0.0135);
+
+const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.5, 320);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x9fb8ff, 0.7));
+const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
+keyLight.position.set(22, 38, 18);
+scene.add(keyLight);
+
+const fireLight = new THREE.PointLight(0xff6b2b, 60, 48);
+fireLight.position.set(-18, 5, 10);
+scene.add(fireLight);
+
+const iceLight = new THREE.PointLight(0x38bdf8, 60, 48);
+iceLight.position.set(18, 6, 10);
+scene.add(iceLight);
+
+const cakeLight = new THREE.PointLight(0xf472b6, 55, 44);
+cakeLight.position.set(0, 8, -14);
+scene.add(cakeLight);
+
+const ralphLight = new THREE.PointLight(0x10b981, 50, 42);
+ralphLight.position.set(16, 7, -10);
+scene.add(ralphLight);
+
+// Procedural canvas textures (LV Monogram, Tartan Plaid, Gold Sign)
+function makeLVTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#3b2314"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#d4a853"; g.font = "bold 26px Georgia, serif"; g.textAlign = "center";
+  for (let y = 32; y < 256; y += 64) {
+    for (let x = 32; x < 256; x += 64) {
+      g.fillText(((x + y) / 64) % 2 === 0 ? "LV" : "✦", x, y);
     }
   }
-
-  requestAnimationFrame(tick);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 1);
+  return tex;
 }
 
-// Grand opening volley!
-setTimeout(() => launchRocket(), 100);
-setTimeout(() => launchRocket(), 350);
-setTimeout(() => launchRocket(), 650);
-setTimeout(() => launchRocket(), 950);
-tick();
+function makeTartanTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0b3b2e"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "rgba(18, 38, 86, 0.72)";
+  for (let i = 0; i < 256; i += 64) { g.fillRect(i, 0, 28, 256); g.fillRect(0, i, 256, 28); }
+  g.fillStyle = "rgba(212, 168, 83, 0.55)";
+  for (let i = 12; i < 256; i += 64) { g.fillRect(i, 0, 4, 256); g.fillRect(0, i, 256, 4); }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makeSignTexture(line1, line2, bg = "#0b3b2e", fg = "#fde047") {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(12, 12, 488, 232);
+  g.fillStyle = fg; g.font = "bold 62px Georgia, serif"; g.textAlign = "center";
+  g.fillText(line1, 256, 118);
+  g.fillStyle = "#ffffff"; g.font = "bold 36px system-ui, sans-serif";
+  g.fillText(line2, 256, 186);
+  return new THREE.CanvasTexture(c);
+}
+
+const lvTex = makeLVTexture();
+const tartanTex = makeTartanTexture();
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xf6c953, metalness: 0.88, roughness: 0.2 });
+
+// Ground & Plaza (strictly separated Y levels so zero z-fighting!)
+const ground = new THREE.Mesh(
+  new THREE.CylinderGeometry(78, 78, 1, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0b1022, roughness: 0.85, metalness: 0.15 })
+);
+ground.position.y = -0.5;
+scene.add(ground);
+
+const plaza = new THREE.Mesh(
+  new THREE.CylinderGeometry(28, 29, 0.24, 48),
+  new THREE.MeshStandardMaterial({ color: 0x161b33, roughness: 0.35, metalness: 0.4 })
+);
+plaza.position.y = 0.12;
+scene.add(plaza);
+
+const goldRing = new THREE.Mesh(new THREE.TorusGeometry(28.2, 0.22, 12, 80), goldMat);
+goldRing.rotation.x = Math.PI / 2;
+goldRing.position.y = 0.36;
+scene.add(goldRing);
+
+// Unfolding monuments array
+const monuments = [];
+function registerMonument(group, delay) {
+  group.userData.baseY = group.position.y;
+  group.userData.delay = delay;
+  scene.add(group);
+  monuments.push(group);
+}
+
+// === MONUMENT 1: LOUIS VUITTON STACKED-TRUNK TOWER (CENTER-LEFT) ===
+const lvGroup = new THREE.Group();
+lvGroup.position.set(-12, 0.24, -10);
+const lvMat = new THREE.MeshStandardMaterial({ map: lvTex, roughness: 0.45, metalness: 0.15 });
+const trunkSizes = [[8.5, 3.2, 5.4, 0.08], [7.2, 2.8, 4.6, -0.18], [5.8, 2.5, 3.9, 0.22], [4.4, 2.2, 3.2, -0.12]];
+let ty = 0;
+for (const [w, h, d, rot] of trunkSizes) {
+  const trunk = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lvMat);
+  trunk.add(box);
+  // Gold corner trim bands
+  const trimTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.22, d + 0.14), goldMat);
+  trimTop.position.y = h / 2 - 0.12;
+  const trimBot = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.22, d + 0.14), goldMat);
+  trimBot.position.y = -h / 2 + 0.12;
+  const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, d + 0.24), goldMat);
+  trunk.add(trimTop, trimBot, clasp);
+  trunk.position.y = ty + h / 2;
+  trunk.rotation.y = rot;
+  lvGroup.add(trunk);
+  ty += h + 0.06;
+}
+// Glowing LV • 2027 Crown Sign
+const lvSign = new THREE.Mesh(
+  new THREE.BoxGeometry(6.8, 3.2, 0.3),
+  new THREE.MeshStandardMaterial({ map: makeSignTexture("MAISON NOA", "2027 LUXURY EDITION", "#2a180d", "#f6c953"), emissive: 0x3b220a, emissiveIntensity: 0.5 })
+);
+lvSign.position.set(0, ty + 2.1, 0);
+lvGroup.add(lvSign);
+registerMonument(lvGroup, 0.0);
+
+// === MONUMENT 2: PINK, WHITE & BLACK SWIRLY BIRTHDAY CAKES WITH GEMS (BACK-CENTER) ===
+const cakeGroup = new THREE.Group();
+cakeGroup.position.set(0, 0.24, -15);
+const cakeSpecs = [
+  { x: 0,    z: 0,   scale: 1.25, c1: 0xf9a8d4, c2: 0xffffff, c3: 0x18181b, gem: 0xf43f5e },
+  { x: -6.2, z: 2.2, scale: 0.88, c1: 0xffffff, c2: 0x18181b, c3: 0xf472b6, gem: 0x38bdf8 },
+  { x: 6.2,  z: 2.2, scale: 0.88, c1: 0x18181b, c2: 0xf9a8d4, c3: 0xffffff, gem: 0xfde047 }
+];
+const candleFlames = [];
+for (const cs of cakeSpecs) {
+  const cg = new THREE.Group();
+  cg.position.set(cs.x, 0, cs.z);
+  cg.scale.setScalar(cs.scale);
+  // Cake stand
+  const stand = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.4, 0.9, 28), goldMat);
+  stand.position.y = 0.45; cg.add(stand);
+  // 3 tiers + swirly piped buttercream rings
+  const tiers = [[2.2, 1.7, cs.c1], [1.6, 1.4, cs.c2], [1.05, 1.15, cs.c3]];
+  let cy = 0.9;
+  for (const [r, h, col] of tiers) {
+    const tier = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, h, 32),
+      new THREE.MeshStandardMaterial({ color: col, roughness: 0.42, metalness: 0.08 })
+    );
+    tier.position.y = cy + h / 2; cg.add(tier);
+    // Piped swirly icing torus around top & bottom of each tier
+    const swirlMat = new THREE.MeshStandardMaterial({ color: col === 0xffffff ? 0xf9a8d4 : 0xffffff, roughness: 0.35 });
+    const swTop = new THREE.Mesh(new THREE.TorusGeometry(r, 0.16, 10, 32), swirlMat);
+    swTop.rotation.x = Math.PI / 2; swTop.position.y = cy + h; cg.add(swTop);
+    // Sparkling gems studded around the tier
+    const gemMat = new THREE.MeshStandardMaterial({ color: cs.gem, emissive: cs.gem, emissiveIntensity: 0.7, metalness: 0.5, roughness: 0.1 });
+    for (let k = 0; k < 8; k++) {
+      const ang = (k / 8) * Math.PI * 2;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), gemMat);
+      gem.position.set(Math.cos(ang) * (r + 0.08), cy + h * 0.5, Math.sin(ang) * (r + 0.08));
+      cg.add(gem);
+    }
+    cy += h;
+  }
+  // Flickering birthday candles
+  for (let k = 0; k < 5; k++) {
+    const ang = (k / 5) * Math.PI * 2;
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.75, 10), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+    candle.position.set(Math.cos(ang) * 0.52, cy + 0.38, Math.sin(ang) * 0.52);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.32, 8), new THREE.MeshBasicMaterial({ color: 0xffb703 }));
+    fl.position.set(candle.position.x, cy + 0.9, candle.position.z);
+    cg.add(candle, fl);
+    candleFlames.push(fl);
+  }
+  cakeGroup.add(cg);
+}
+const noaSign = new THREE.Mesh(
+  new THREE.BoxGeometry(8.6, 3.0, 0.3),
+  new THREE.MeshStandardMaterial({ map: makeSignTexture("NOA • JAN 13", "PINK • WHITE • BLACK CAKES", "#18181b", "#f9a8d4"), emissive: 0x3b0a26, emissiveIntensity: 0.45 })
+);
+noaSign.position.set(0, 8.8, -2.5);
+cakeGroup.add(noaSign);
+registerMonument(cakeGroup, 0.3);
+
+// === MONUMENT 3: RALPH'S COFFEE CUPS & POLO TEDDY BEARS (RIGHT) ===
+const ralphGroup = new THREE.Group();
+ralphGroup.position.set(14, 0.24, -8);
+// Tartan pedestal
+const tartanPed = new THREE.Mesh(
+  new THREE.BoxGeometry(9.5, 1.1, 6.2),
+  new THREE.MeshStandardMaterial({ map: tartanTex, roughness: 0.7 })
+);
+tartanPed.position.y = 0.55; ralphGroup.add(tartanPed);
+
+// Ralph's Coffee Oversized Signature Cups (emerald green & cream)
+function makeRalphCup(x, z, sc = 1) {
+  const g = new THREE.Group(); g.position.set(x, 1.1, z); g.scale.setScalar(sc);
+  const cup = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.05, 0.76, 2.3, 24),
+    new THREE.MeshStandardMaterial({ color: 0xf8f5ec, roughness: 0.3 })
+  );
+  cup.position.y = 1.15;
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.99, 0.87, 0.95, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0b5d3b, roughness: 0.45 })
+  );
+  sleeve.position.y = 1.15;
+  const lid = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.12, 1.12, 0.28, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0b5d3b, roughness: 0.35 })
+  );
+  lid.position.y = 2.4;
+  g.add(cup, sleeve, lid);
+  return g;
+}
+ralphGroup.add(makeRalphCup(-2.5, 0.8, 1.05), makeRalphCup(2.6, 1.0, 0.9));
+
+// 3D Polo Teddy Bear with Navy Sweater & Party Hat!
+function makePoloBear(x, z, sc = 1) {
+  const g = new THREE.Group(); g.position.set(x, 1.1, z); g.scale.setScalar(sc);
+  const fur = new THREE.MeshStandardMaterial({ color: 0xa46c3a, roughness: 0.88 });
+  const sweater = new THREE.MeshStandardMaterial({ color: 0x172554, roughness: 0.75 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 16), sweater);
+  body.scale.set(1, 1.2, 0.9); body.position.y = 1.5;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.82, 20, 16), fur);
+  head.position.y = 3.1;
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), new THREE.MeshStandardMaterial({ color: 0xd4a373 }));
+  snout.position.set(0, 2.95, 0.72);
+  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), fur); earL.position.set(-0.62, 3.72, 0);
+  const earR = earL.clone(); earR.position.x = 0.62;
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.15, 16), new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0x831843, emissiveIntensity: 0.4 }));
+  hat.position.set(0, 4.35, 0);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), goldMat); pom.position.set(0, 4.95, 0);
+  g.add(body, head, snout, earL, earR, hat, pom);
+  return g;
+}
+ralphGroup.add(makePoloBear(0, -0.5, 1.15));
+
+const ralphSign = new THREE.Mesh(
+  new THREE.BoxGeometry(7.2, 2.8, 0.3),
+  new THREE.MeshStandardMaterial({ map: makeSignTexture("RALPH'S COFFEE", "POLO BEAR CELEBRATION", "#0b4f35", "#f8f5ec"), emissive: 0x063522, emissiveIntensity: 0.4 })
+);
+ralphSign.position.set(0, 7.6, -1.8);
+ralphGroup.add(ralphSign);
+registerMonument(ralphGroup, 0.6);
+
+// === MONUMENT 4: FIRE & ICE TWIN WATERFALLS (FRONT-LEFT & FRONT-RIGHT) ===
+const wfDrops3D = [];
+function makeWaterfallCliff(side) {
+  const g = new THREE.Group();
+  g.position.set(side * 19, 0.24, 9);
+  const cliffCol = side < 0 ? 0x2b1512 : 0x0f253a;
+  const cliff = new THREE.Mesh(new THREE.BoxGeometry(7.5, 14, 5.2), new THREE.MeshStandardMaterial({ color: cliffCol, roughness: 0.85 }));
+  cliff.position.y = 7; g.add(cliff);
+  // Glowing turquoise pool at base
+  const pool = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.2, 5.6, 0.32, 28),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.3 })
+  );
+  pool.position.set(-side * 2.2, 0.18, 2.6); g.add(pool);
+  // Animated waterfall stream drops
+  const dropMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.78 });
+  for (let i = 0; i < 34; i++) {
+    const drop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.3 + Math.random() * 1.6, 0.28), dropMat);
+    drop.position.set(-side * 1.8 + (Math.random() - 0.5) * 3.8, Math.random() * 13, 2.75);
+    drop.userData.vy = 0.22 + Math.random() * 0.2;
+    g.add(drop); wfDrops3D.push(drop);
+  }
+  if (side < 0) {
+    // FIRE braziers & flickering flame cones on left!
+    for (let i = 0; i < 5; i++) {
+      const fl = new THREE.Mesh(
+        new THREE.ConeGeometry(0.85 + Math.random() * 0.4, 3.2 + Math.random() * 2.0, 10),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xff6b2b : 0xfacc15, transparent: true, opacity: 0.85 })
+      );
+      fl.position.set(-2 + i * 1.2, 2.0, 5.8);
+      g.add(fl); candleFlames.push(fl);
+    }
+  } else {
+    // ICE spires & glowing crystals on right!
+    const iceMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.82 });
+    for (let i = 0; i < 6; i++) {
+      const h = 3.5 + Math.random() * 5.5;
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.85, h, 6), iceMat);
+      spire.position.set(-2.5 + i * 1.1, h / 2, 5.8);
+      g.add(spire);
+    }
+  }
+  registerMonument(g, side < 0 ? 0.9 : 1.1);
+}
+makeWaterfallCliff(-1);
+makeWaterfallCliff(1);
+
+// === FLYING 3D GOLD BARS, SPINNING COINS, GEMS & BALLOONS ===
+const flyingItems = [];
+const coinGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.16, 18);
+const barGeo = new THREE.BoxGeometry(1.5, 0.55, 0.72);
+const gemGeo = new THREE.OctahedronGeometry(0.7, 0);
+const gemCols = [0xf472b6, 0x38bdf8, 0xfde047, 0x34d399, 0xc084fc];
+
+for (let i = 0; i < 55; i++) {
+  const kind = i % 3;
+  const mat = kind === 2
+    ? new THREE.MeshStandardMaterial({ color: gemCols[i % gemCols.length], emissive: gemCols[i % gemCols.length], emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.5 })
+    : goldMat;
+  const m = new THREE.Mesh(kind === 0 ? coinGeo : (kind === 1 ? barGeo : gemGeo), mat);
+  m.userData = {
+    angle: Math.random() * Math.PI * 2,
+    radius: 7 + Math.random() * 24,
+    yBase: 3.5 + Math.random() * 14,
+    speed: 0.004 + Math.random() * 0.009,
+    spinX: (Math.random() - 0.5) * 0.06,
+    spinY: 0.03 + Math.random() * 0.05
+  };
+  scene.add(m);
+  flyingItems.push(m);
+}
+
+// Floating 3D Balloons (pink, white, black, gold, emerald)
+const bCols = [0xf472b6, 0xffffff, 0x18181b, 0xf6c953, 0x10b981];
+const balloons3D = [];
+for (let i = 0; i < 24; i++) {
+  const b = new THREE.Mesh(
+    new THREE.SphereGeometry(0.95, 18, 16),
+    new THREE.MeshStandardMaterial({ color: bCols[i % bCols.length], roughness: 0.22, metalness: 0.25 })
+  );
+  b.scale.set(0.88, 1.15, 0.88);
+  b.position.set((Math.random() - 0.5) * 44, 4 + Math.random() * 16, (Math.random() - 0.5) * 38);
+  b.userData = { vy: 0.02 + Math.random() * 0.025, phase: Math.random() * 6.28 };
+  scene.add(b);
+  balloons3D.push(b);
+}
+
+// Giant glowing 2027 Center Archway
+const archGroup = new THREE.Group();
+const arch = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.35, 14, 48, Math.PI), goldMat);
+arch.position.y = 0.3;
+const centerSign = new THREE.Mesh(
+  new THREE.BoxGeometry(8.2, 2.8, 0.32),
+  new THREE.MeshStandardMaterial({ map: makeSignTexture("2027 & NOA", "AUSTIN • MOUNTAIN • CALI", "#0f172a", "#fde047"), emissive: 0x3b2f06, emissiveIntensity: 0.55 })
+);
+centerSign.position.set(0, 8.6, 0);
+archGroup.add(arch, centerSign);
+registerMonument(archGroup, 0.1);
+
+// === AUTONOMOUS CINEMATIC CAMERA TOUR WITH MANUAL STOP JUMPS ===
+const STOPS = [
+  { name: "Touring: Louis Vuitton Stacked-Trunk Tower & 2027 Plaza", pos: new THREE.Vector3(-4, 9, 14), look: new THREE.Vector3(-10, 6.5, -9) },
+  { name: "Touring: Pink, White & Black Swirly Gem Cakes for NOA",   pos: new THREE.Vector3(2, 8.5, 4),  look: new THREE.Vector3(0, 4.8, -15) },
+  { name: "Touring: Ralph's Coffee Cups & Polo Teddy Bear Terrace",  pos: new THREE.Vector3(4, 8, 9),    look: new THREE.Vector3(14, 4.5, -8) },
+  { name: "Touring: Fire & Ice Twin Waterfalls, Steam & Fog",        pos: new THREE.Vector3(0, 10, 29),  look: new THREE.Vector3(0, 5.5, 8) },
+  { name: "Touring: Flying Gold, Coins & Multi-Currency Sky",        pos: new THREE.Vector3(18, 15, 22), look: new THREE.Vector3(0, 6.5, -4) }
+];
+
+const captionEl = document.getElementById("tour-caption");
+let tourT = 0;
+let manualStop = null;
+let manualTimer = 0;
+
+document.querySelectorAll("[data-stop]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    manualStop = Number(btn.dataset.stop);
+    manualTimer = 8;
+    captionEl.textContent = STOPS[manualStop].name;
+  });
+});
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const curLook = new THREE.Vector3(0, 5, -6);
+const targetPos = new THREE.Vector3();
+const targetLook = new THREE.Vector3();
+const clock = new THREE.Clock();
+
+function animate3D() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  // Smooth unfolding entrance for every monument
+  for (const m of monuments) {
+    const p = Math.min(1, Math.max(0, (elapsed - m.userData.delay) * 0.9));
+    const ease = 1 - Math.pow(1 - p, 3);
+    m.scale.setScalar(0.01 + 0.99 * ease);
+    m.position.y = m.userData.baseY - (1 - ease) * 6;
+  }
+
+  // Waterfall drops
+  for (const d of wfDrops3D) {
+    d.position.y -= d.userData.vy;
+    if (d.position.y < 0.6) d.position.y = 13.4;
+  }
+
+  // Flickering candles & fire tongues
+  for (let i = 0; i < candleFlames.length; i++) {
+    const fl = candleFlames[i];
+    fl.scale.y = 0.85 + Math.sin(elapsed * 14 + i * 2.1) * 0.25;
+  }
+
+  // Flying gold, coins & gems orbiting the plaza
+  for (const it of flyingItems) {
+    it.userData.angle += it.userData.speed;
+    it.position.set(
+      Math.cos(it.userData.angle) * it.userData.radius,
+      it.userData.yBase + Math.sin(elapsed * 2 + it.userData.angle) * 1.4,
+      Math.sin(it.userData.angle) * it.userData.radius
+    );
+    it.rotation.x += it.userData.spinX;
+    it.rotation.y += it.userData.spinY;
+  }
+
+  // Floating 3D balloons
+  for (const b of balloons3D) {
+    b.position.y += b.userData.vy;
+    b.position.x += Math.sin(elapsed + b.userData.phase) * 0.015;
+    if (b.position.y > 24) b.position.y = 2.5;
+  }
+
+  // Camera tour spline or manual stop
+  if (manualStop !== null) {
+    manualTimer -= dt;
+    targetPos.copy(STOPS[manualStop].pos);
+    targetLook.copy(STOPS[manualStop].look);
+    if (manualTimer <= 0) manualStop = null;
+  } else {
+    tourT += dt * 0.14;
+    const idx = Math.floor(tourT) % STOPS.length;
+    const next = (idx + 1) % STOPS.length;
+    const frac = tourT - Math.floor(tourT);
+    const smooth = frac * frac * (3 - 2 * frac);
+    targetPos.lerpVectors(STOPS[idx].pos, STOPS[next].pos, smooth);
+    targetLook.lerpVectors(STOPS[idx].look, STOPS[next].look, smooth);
+    captionEl.textContent = STOPS[idx].name;
+  }
+
+  camera.position.lerp(targetPos, Math.min(1, dt * 2.4));
+  curLook.lerp(targetLook, Math.min(1, dt * 2.4));
+  camera.lookAt(curLook);
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate3D);
+}
+animate3D();
 </script>
 </body>
 </html>
