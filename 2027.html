@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 New Year &amp; NOA's Birthday Live Countdown</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh; overflow-x: hidden;
+    background: radial-gradient(ellipse at 50% 14%, #1a2756 0%, #0b1026 48%, #03050d 100%);
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    cursor: crosshair;
+  }
+
+  /* Animated Northern Lights Aurora */
+  .aurora {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 75% 38% at 22% 14%, rgba(0, 229, 255, 0.2), transparent 70%),
+      radial-gradient(ellipse 68% 36% at 78% 16%, rgba(255, 110, 64, 0.17), transparent 70%),
+      radial-gradient(ellipse 85% 44% at 50% 4%, rgba(168, 85, 247, 0.22), transparent 75%),
+      radial-gradient(ellipse 50% 25% at 50% 26%, rgba(52, 211, 153, 0.14), transparent 70%);
+    animation: auroraShift 10s ease-in-out infinite alternate;
+  }
+  @keyframes auroraShift {
+    0% { transform: translateX(-3%) scale(1); opacity: 0.85; filter: hue-rotate(-8deg); }
+    100% { transform: translateX(3%) scale(1.07); opacity: 1; filter: hue-rotate(12deg); }
+  }
+
+  /* Rotating festival spotlights */
+  .spotlights {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .beam {
+    position: absolute; bottom: -10%; width: 22vw; height: 120vh;
+    transform-origin: bottom center;
+    filter: blur(22px); opacity: 0.16;
+  }
+  .beam.b1 {
+    left: 12%; background: linear-gradient(to top, rgba(251, 146, 60, 0.9), transparent 85%);
+    animation: sweep1 9s ease-in-out infinite alternate;
+  }
+  .beam.b2 {
+    right: 12%; background: linear-gradient(to top, rgba(56, 189, 248, 0.9), transparent 85%);
+    animation: sweep2 11s ease-in-out infinite alternate;
+  }
+  .beam.b3 {
+    left: 44%; background: linear-gradient(to top, rgba(244, 114, 182, 0.85), transparent 85%);
+    animation: sweep3 13s ease-in-out infinite alternate;
+  }
+  @keyframes sweep1 { 0%{transform:rotate(-24deg)} 100%{transform:rotate(20deg)} }
+  @keyframes sweep2 { 0%{transform:rotate(24deg)} 100%{transform:rotate(-22deg)} }
+  @keyframes sweep3 { 0%{transform:rotate(-14deg)} 100%{transform:rotate(14deg)} }
+
+  canvas#fx {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Top crystal icicles */
+  .icicles-top {
+    position: fixed; top: 0; left: 0; right: 0; height: 42px;
+    pointer-events: none; z-index: 2; opacity: 0.65;
+    background-image:
+      linear-gradient(165deg, rgba(186,230,253,0.75) 0%, rgba(56,189,248,0.1) 55%, transparent 60%),
+      linear-gradient(195deg, rgba(224,242,254,0.65) 0%, rgba(56,189,248,0.08) 50%, transparent 56%);
+    background-size: 46px 42px, 68px 34px;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+  }
+
+  /* Drifting layered fog banks */
+  .fog-layer {
+    position: fixed; left: -22%; right: -22%; bottom: 0; height: 34vh;
+    pointer-events: none; z-index: 2;
+    background:
+      radial-gradient(ellipse 45% 75% at 18% 95%, rgba(255, 190, 140, 0.16), transparent 70%),
+      radial-gradient(ellipse 52% 85% at 50% 100%, rgba(210, 235, 255, 0.18), transparent 72%),
+      radial-gradient(ellipse 48% 75% at 84% 95%, rgba(165, 225, 255, 0.22), transparent 70%);
+    filter: blur(20px);
+    animation: fogDrift 14s ease-in-out infinite alternate;
+  }
+  .fog-layer.fog-2 {
+    height: 24vh; opacity: 0.85;
+    animation: fogDrift2 19s ease-in-out infinite alternate;
+  }
+  @keyframes fogDrift {
+    0% { transform: translateX(-5%) translateY(0); }
+    100% { transform: translateX(5%) translateY(-12px); }
+  }
+  @keyframes fogDrift2 {
+    0% { transform: translateX(6%) translateY(4px); }
+    100% { transform: translateX(-6%) translateY(-10px); }
+  }
+
+  /* Main UI */
+  .stage {
+    position: relative; z-index: 3;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 20px 80px;
+    gap: 18px;
+  }
+
+  .top-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+  }
+  .badge {
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    font-size: 13px; letter-spacing: 0.04em; color: #e2e8f0;
+  }
+  .badge strong { color: #fde047; }
+  .badge.live-dot::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #4ade80; margin-right: 8px;
+    box-shadow: 0 0 10px #4ade80;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.45;transform:scale(0.8)} }
+
+  /* Crystal NYE Ball Drop Emblem */
+  .ball-drop-wrap {
+    display: flex; flex-direction: column; align-items: center; margin-bottom: -6px;
+  }
+  .ball-pole {
+    width: 4px; height: 22px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.2), #fde047);
+    box-shadow: 0 0 12px rgba(253, 224, 71, 0.7);
+  }
+  .crystal-ball {
+    width: 66px; height: 66px; border-radius: 50%;
+    position: relative;
+    background:
+      radial-gradient(circle at 30% 30%, #ffffff 0%, #fef08a 22%, #38bdf8 55%, #a855f7 85%, #1e1b4b 100%);
+    box-shadow:
+      0 0 28px rgba(253, 224, 71, 0.75),
+      0 0 58px rgba(56, 189, 248, 0.5),
+      inset 0 0 16px rgba(255, 255, 255, 0.85);
+    animation: ballSpin 6s linear infinite, ballFloat 2.8s ease-in-out infinite alternate;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px; color: #0f172a;
+    text-shadow: 0 0 8px #fff;
+  }
+  .crystal-ball::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    border: 2px dashed rgba(254, 240, 138, 0.65);
+    animation: ringSpin 10s linear infinite reverse;
+  }
+  @keyframes ballSpin { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
+  @keyframes ballFloat { 0%{transform:translateY(0)} 100%{transform:translateY(7px)} }
+  @keyframes ringSpin { to { transform: rotate(360deg); } }
+
+  header { text-align: center; max-width: 980px; }
+  h1 {
+    font-size: clamp(2rem, 4.8vw, 3.7rem);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #fde047 0%, #fb923c 22%, #f472b6 48%, #38bdf8 74%, #fde047 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 4.5s linear infinite;
+    filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.28));
+  }
+  @keyframes shimmer { to { background-position: 220% center; } }
+  .subtitle {
+    margin-top: 6px; font-size: clamp(0.9rem, 1.9vw, 1.12rem);
+    color: #cbd5e1; letter-spacing: 0.07em; text-transform: uppercase;
+  }
+
+  /* Celebration banner */
+  #celebration-banner {
+    display: none;
+    padding: 14px 30px; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.32), rgba(244, 114, 182, 0.32), rgba(56, 189, 248, 0.3));
+    border: 2px solid rgba(253, 224, 71, 0.85);
+    box-shadow: 0 0 46px rgba(250, 204, 21, 0.5);
+    font-size: clamp(1.2rem, 3vw, 2.05rem);
+    font-weight: 900; text-align: center; color: #fef08a;
+    animation: celebratePop 0.85s ease-in-out infinite alternate;
+  }
+  #celebration-banner.active { display: block; }
+  @keyframes celebratePop {
+    0% { transform: scale(1); box-shadow: 0 0 30px rgba(250, 204, 21, 0.45); }
+    100% { transform: scale(1.035); box-shadow: 0 0 60px rgba(244, 114, 182, 0.7); }
+  }
+
+  /* Countdown grid */
+  .grid {
+    width: 100%; max-width: 1260px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    position: relative; overflow: hidden;
+    border-radius: 22px;
+    padding: 20px 18px 18px;
+    background: rgba(8, 14, 34, 0.62);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+    display: flex; flex-direction: column; align-items: center; gap: 11px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, var(--glow, rgba(56,189,248,0.25)), transparent 65%);
+  }
+  .card.austin { --glow: rgba(251, 146, 60, 0.35); border-color: rgba(251, 146, 60, 0.6); }
+  .card.mountain { --glow: rgba(56, 189, 248, 0.32); border-color: rgba(56, 189, 248, 0.5); }
+  .card.california { --glow: rgba(168, 85, 247, 0.34); border-color: rgba(168, 85, 247, 0.55); }
+  .card.noa { --glow: rgba(244, 114, 182, 0.4); border-color: rgba(244, 114, 182, 0.68); }
+
+  .card.celebrating {
+    border-color: #fde047;
+    box-shadow: 0 0 46px rgba(253, 224, 71, 0.5), inset 0 0 32px rgba(253, 224, 71, 0.2);
+    animation: cardGlow 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes cardGlow {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-5px); }
+  }
+
+  .card-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); color: #f8fafc;
+  }
+  .card h2 { font-size: 1.35rem; font-weight: 800; text-align: center; }
+  .card .zone-sub { font-size: 0.84rem; color: #94a3b8; margin-top: -7px; text-align: center; }
+
+  .digits {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; width: 100%;
+  }
+  .unit {
+    flex: 1; min-width: 50px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .unit .num {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.5rem, 2.7vw, 2.2rem);
+    font-weight: 900; line-height: 1.05;
+    color: #fff;
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.4);
+  }
+  .unit .lbl {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #94a3b8; margin-top: 4px;
+  }
+
+  .celebrate-msg {
+    font-size: 1.2rem; font-weight: 900; text-align: center;
+    color: #fde047; padding: 10px 6px;
+    text-shadow: 0 0 18px rgba(253, 224, 71, 0.8);
+  }
+  .local-time { font-size: 0.82rem; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+
+  /* Mini animated cake in NOA's card */
+  .cake-row {
+    display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #fbcfe8;
+  }
+  .candle-flame {
+    display: inline-block; width: 8px; height: 12px; border-radius: 50% 50% 35% 35%;
+    background: radial-gradient(circle at 50% 70%, #fff, #fde047 50%, #fb923c 100%);
+    box-shadow: 0 0 12px #fb923c, 0 0 20px #fde047;
+    animation: flicker 0.22s ease-in-out infinite alternate;
+  }
+  @keyframes flicker {
+    0% { transform: scaleY(1) rotate(-4deg); }
+    100% { transform: scaleY(1.18) rotate(4deg); }
+  }
+
+  /* Drop ticker & interactive hint */
+  .drop-ticker {
+    padding: 8px 18px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(253, 224, 71, 0.35);
+    font-size: 13px; color: #fef08a; text-align: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .elements-strip {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    font-size: 12px; color: #cbd5e1;
+  }
+  .chip {
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+</style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="spotlights">
+    <div class="beam b1"></div>
+    <div class="beam b2"></div>
+    <div class="beam b3"></div>
+  </div>
+  <canvas id="fx"></canvas>
+  <div class="icicles-top"></div>
+  <div class="fog-layer"></div>
+  <div class="fog-layer fog-2"></div>
+
+  <main class="stage">
+    <div class="top-bar">
+      <span class="badge live-dot">LIVE EDITION <strong>v2</strong></span>
+      <span class="badge">Next festive drop refresh in <strong id="refresh-sec">15</strong>s</span>
+      <span class="badge">Tap/click anywhere to launch fireworks</span>
+    </div>
+
+    <div class="ball-drop-wrap">
+      <div class="ball-pole"></div>
+      <div class="crystal-ball">2027</div>
+    </div>
+
+    <header>
+      <h1>2027 NEW YEAR &amp; NOA'S BIRTHDAY</h1>
+      <p class="subtitle">Austin &bull; Mountain Time &bull; California &bull; Jan 13 Birthday Celebration</p>
+    </header>
+
+    <div id="celebration-banner">HAPPY NEW YEAR 2027!</div>
+
+    <section class="grid">
+      <article class="card austin" id="card-austin">
+        <span class="card-tag">Central Time (CST)</span>
+        <h2>Austin, Texas</h2>
+        <div class="zone-sub">First to 2027 &bull; Midnight CST</div>
+        <div class="digits" id="digits-austin"></div>
+        <div class="local-time" id="clock-austin"></div>
+      </article>
+
+      <article class="card mountain" id="card-mountain">
+        <span class="card-tag">Mountain Time (MST)</span>
+        <h2>Denver / El Paso / Phoenix</h2>
+        <div class="zone-sub">In Between &bull; Midnight MST</div>
+        <div class="digits" id="digits-mountain"></div>
+        <div class="local-time" id="clock-mountain"></div>
+      </article>
+
+      <article class="card california" id="card-california">
+        <span class="card-tag">Pacific Time (PST)</span>
+        <h2>California</h2>
+        <div class="zone-sub">West Coast &bull; Midnight PST</div>
+        <div class="digits" id="digits-california"></div>
+        <div class="local-time" id="clock-california"></div>
+      </article>
+
+      <article class="card noa" id="card-noa">
+        <span class="card-tag">Birthday Countdown</span>
+        <h2>NOA's Birthday</h2>
+        <div class="zone-sub">January 13, 2027</div>
+        <div class="digits" id="digits-noa"></div>
+        <div class="cake-row">
+          <span class="candle-flame"></span>
+          <span class="candle-flame" style="animation-delay:0.08s"></span>
+          <span class="candle-flame" style="animation-delay:0.15s"></span>
+          <span>Make a wish for NOA on Jan 13!</span>
+        </div>
+      </article>
+    </section>
+
+    <div class="drop-ticker">
+      NEW IN DROP v2: Crystal 2027 Ball Drop &bull; Rising Sky Lanterns &bull; NOA Birthday Balloons &bull; Dancing Flames &amp; Frozen Icicles &bull; Click-to-Launch Fireworks!
+    </div>
+
+    <div class="elements-strip">
+      <span class="chip">Multi-Stage Fireworks</span>
+      <span class="chip">Sparkling Snow</span>
+      <span class="chip">Dancing Flames</span>
+      <span class="chip">Ice Crystals &amp; Icicles</span>
+      <span class="chip">Twin Waterfalls</span>
+      <span class="chip">Steam &amp; Fog</span>
+      <span class="chip">Sky Lanterns</span>
+      <span class="chip">Birthday Balloons</span>
+    </div>
+  </main>
+
+<script>
+// === AUTO-REFRESH EVERY 15 SECONDS ===
+const REFRESH_SECONDS = 15;
+let refreshLeft = REFRESH_SECONDS;
+const refreshEl = document.getElementById("refresh-sec");
+setInterval(() => {
+  refreshLeft -= 1;
+  if (refreshEl) refreshEl.textContent = Math.max(0, refreshLeft);
+  if (refreshLeft <= 0) window.location.replace(window.location.pathname + "?t=" + Date.now());
+}, 1000);
+
+// === COUNTDOWNS ===
+const TARGETS = [
+  { id: "austin",     target: Date.parse("2027-01-01T06:00:00Z"), tz: "America/Chicago",     celebrate: "HAPPY NEW YEAR 2027, AUSTIN!", showDays: false },
+  { id: "mountain",   target: Date.parse("2027-01-01T07:00:00Z"), tz: "America/Denver",      celebrate: "HAPPY NEW YEAR 2027, MOUNTAIN TIME!", showDays: false },
+  { id: "california", target: Date.parse("2027-01-01T08:00:00Z"), tz: "America/Los_Angeles", celebrate: "HAPPY NEW YEAR 2027, CALIFORNIA!", showDays: false },
+  { id: "noa",        target: Date.parse("2027-01-13T06:00:00Z"), tz: "America/Chicago",     celebrate: "HAPPY BIRTHDAY NOA!", showDays: true }
+];
+
+let megaFinale = false;
+
+function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, "0"); }
+function renderUnit(val, lbl) {
+  return `<div class="unit"><div class="num">${val}</div><div class="lbl">${lbl}</div></div>`;
+}
+
+function updateCountdowns() {
+  const now = Date.now();
+  const celebratingNames = [];
+  megaFinale = false;
+
+  for (const t of TARGETS) {
+    const diff = t.target - now;
+    const card = document.getElementById("card-" + t.id);
+    const digits = document.getElementById("digits-" + t.id);
+    const clock = document.getElementById("clock-" + t.id);
+
+    if (t.id !== "noa" && clock) {
+      try {
+        const fmt = new Intl.DateTimeFormat("en-US", {
+          timeZone: t.tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+        });
+        clock.textContent = "Local time: " + fmt.format(new Date(now));
+      } catch (e) {}
+    }
+
+    if (diff <= 0) {
+      card.classList.add("celebrating");
+      celebratingNames.push(t.celebrate);
+      const elapsedSec = Math.floor(-diff / 1000);
+      const eh = Math.floor(elapsedSec / 3600);
+      const em = Math.floor((elapsedSec % 3600) / 60);
+      const es = elapsedSec % 60;
+      digits.innerHTML = `<div class="celebrate-msg">${t.celebrate}<div style="font-size:0.84rem;color:#fef9c3;margin-top:6px;">+${pad(eh)}:${pad(em)}:${pad(es)} into 2027</div></div>`;
+      if (elapsedSec < 600) megaFinale = true;
+    } else {
+      card.classList.remove("celebrating");
+      const totalSec = Math.floor(diff / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (t.showDays || d > 0) {
+        digits.innerHTML = renderUnit(d, "Days") + renderUnit(pad(h), "Hrs") + renderUnit(pad(m), "Min") + renderUnit(pad(s), "Sec");
+      } else {
+        digits.innerHTML = renderUnit(pad(h), "Hrs") + renderUnit(pad(m), "Min") + renderUnit(pad(s), "Sec");
+      }
+      if (t.id !== "noa" && totalSec <= 90) megaFinale = true;
+    }
+  }
+
+  const banner = document.getElementById("celebration-banner");
+  if (celebratingNames.length > 0) {
+    banner.textContent = celebratingNames[celebratingNames.length - 1];
+    banner.classList.add("active");
+  } else {
+    banner.classList.remove("active");
+  }
+}
+
+updateCountdowns();
+setInterval(updateCountdowns, 250);
+
+// === CANVAS FESTIVE ENGINE v2 ===
+const canvas = document.getElementById("fx");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+// Twinkling stars
+const stars = Array.from({ length: 160 }, () => ({
+  x: Math.random(), y: Math.random() * 0.68,
+  r: 0.6 + Math.random() * 1.7,
+  phase: Math.random() * Math.PI * 2,
+  speed: 0.018 + Math.random() * 0.032
+}));
+
+// Sparkling Snowflakes
+const snow = Array.from({ length: 175 }, () => ({
+  x: Math.random() * W, y: Math.random() * H,
+  r: 1.2 + Math.random() * 3.0,
+  vy: 0.55 + Math.random() * 1.5,
+  vx: (Math.random() - 0.5) * 0.75,
+  twinkle: Math.random() * Math.PI * 2,
+  sparkle: Math.random() > 0.48
+}));
+
+// Floating Sky Lanterns
+const lanterns = Array.from({ length: 14 }, () => spawnLantern(true));
+function spawnLantern(randomY) {
+  return {
+    x: W * (0.08 + Math.random() * 0.84),
+    y: randomY ? Math.random() * H : H + 40 + Math.random() * 60,
+    vy: -(0.35 + Math.random() * 0.5),
+    sway: Math.random() * Math.PI * 2,
+    size: 11 + Math.random() * 10
+  };
+}
+
+// NOA Birthday Balloons
+const BALLOON_COLORS = ["#f472b6", "#fde047", "#38bdf8", "#c084fc", "#4ade80", "#fb923c"];
+const balloons = Array.from({ length: 12 }, () => spawnBalloon(true));
+function spawnBalloon(randomY) {
+  return {
+    x: W * (0.1 + Math.random() * 0.8),
+    y: randomY ? Math.random() * H : H + 60 + Math.random() * 120,
+    vy: -(0.55 + Math.random() * 0.75),
+    sway: Math.random() * Math.PI * 2,
+    r: 14 + Math.random() * 10,
+    color: BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)]
+  };
+}
+
+// Fire tongues + Embers (bottom-left)
+const embers = Array.from({ length: 95 }, () => spawnEmber(true));
+function spawnEmber(randomY) {
+  return {
+    x: Math.random() * (W * 0.42),
+    y: randomY ? H - Math.random() * 240 : H + 8,
+    vx: (Math.random() - 0.45) * 1.4,
+    vy: -(1.4 + Math.random() * 3.1),
+    r: 1.5 + Math.random() * 4.0,
+    life: Math.random(),
+    hue: 10 + Math.random() * 42
+  };
+}
+
+// Ice crystal shimmers (bottom-right)
+const iceParticles = Array.from({ length: 80 }, () => spawnIce(true));
+function spawnIce(randomY) {
+  return {
+    x: W * 0.58 + Math.random() * (W * 0.42),
+    y: randomY ? H - Math.random() * 250 : H + 10,
+    vx: (Math.random() - 0.5) * 0.65,
+    vy: -(0.55 + Math.random() * 1.5),
+    size: 3.5 + Math.random() * 7,
+    rot: Math.random() * Math.PI,
+    vrot: (Math.random() - 0.5) * 0.045,
+    alpha: 0.4 + Math.random() * 0.55
+  };
+}
+
+// Twin Waterfalls (left & right edges) + splash foam
+const waterDrops = Array.from({ length: 220 }, (_, i) => spawnWaterDrop(i % 2 === 0, true));
+function spawnWaterDrop(isLeft, randomY) {
+  const edgeX = isLeft ? (8 + Math.random() * 58) : (W - 66 + Math.random() * 58);
+  return {
+    isLeft,
+    x: edgeX,
+    y: randomY ? Math.random() * H : -Math.random() * 40,
+    vy: 6 + Math.random() * 7,
+    len: 16 + Math.random() * 28,
+    alpha: 0.28 + Math.random() * 0.5
+  };
+}
+
+// Rising Steam plumes
+const steamPuffs = Array.from({ length: 65 }, () => spawnSteam(true));
+function spawnSteam(randomY) {
+  const zone = Math.random();
+  let x;
+  if (zone < 0.35) x = 10 + Math.random() * 140;
+  else if (zone < 0.7) x = W - 150 + Math.random() * 140;
+  else x = W * 0.18 + Math.random() * (W * 0.64);
+  return {
+    x,
+    y: randomY ? H - Math.random() * 210 : H - 8,
+    vx: (Math.random() - 0.5) * 0.7,
+    vy: -(0.5 + Math.random() * 1.05),
+    r: 20 + Math.random() * 42,
+    alpha: 0.09 + Math.random() * 0.16
+  };
+}
+
+// Multi-Stage Fireworks
+const rockets = [];
+const sparks = [];
+const rings = [];
+const FW_PALETTES = [
+  ["#fde047", "#fb923c", "#ffffff"],
+  ["#38bdf8", "#818cf8", "#e0f2fe"],
+  ["#f472b6", "#fb7185", "#fde047"],
+  ["#4ade80", "#2dd4bf", "#fef08a"],
+  ["#c084fc", "#f472b6", "#38bdf8"],
+  ["#facc15", "#f97316", "#ef4444"]
+];
+
+function launchRocket(targetX, targetY) {
+  const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+  const x = targetX !== undefined ? targetX : W * (0.1 + Math.random() * 0.8);
+  const ty = targetY !== undefined ? targetY : H * (0.08 + Math.random() * 0.38);
+  rockets.push({
+    x,
+    y: H + 10,
+    vx: targetX !== undefined ? 0 : (Math.random() - 0.5) * 2.2,
+    vy: -(10 + Math.random() * 5.5),
+    targetY: ty,
+    palette,
+    style: Math.random() < 0.35 ? "ring" : (Math.random() < 0.5 ? "crackle" : "chrysanthemum")
+  });
+}
+
+function explode(x, y, palette, style) {
+  const count = style === "ring" ? 44 : (58 + Math.floor(Math.random() * 38));
+  if (style === "ring") {
+    rings.push({ x, y, r: 8, maxR: 95 + Math.random() * 45, alpha: 0.9, color: palette[0] });
+  }
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+    const speed = style === "ring" ? (3.8 + Math.random() * 0.8) : (1.6 + Math.random() * 6.4);
+    sparks.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      decay: 0.01 + Math.random() * 0.014,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      r: 1.6 + Math.random() * 2.5,
+      crackle: style === "crackle" && Math.random() < 0.25
+    });
+  }
+}
+
+// Click/tap anywhere to launch a firework!
+window.addEventListener("pointerdown", (e) => {
+  const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+  explode(e.clientX, e.clientY, palette, Math.random() < 0.4 ? "ring" : "crackle");
+});
+
+let frame = 0;
+function tick() {
+  frame++;
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Twinkling stars
+  for (const s of stars) {
+    s.phase += s.speed;
+    const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2. Floating Sky Lanterns
+  for (const l of lanterns) {
+    l.y += l.vy;
+    l.sway += 0.02;
+    l.x += Math.sin(l.sway) * 0.4;
+    if (l.y < -40) Object.assign(l, spawnLantern(false));
+    const lg = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.size * 1.9);
+    lg.addColorStop(0, "rgba(254, 240, 138, 0.85)");
+    lg.addColorStop(0.45, "rgba(251, 146, 60, 0.42)");
+    lg.addColorStop(1, "rgba(251, 146, 60, 0)");
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.arc(l.x, l.y, l.size * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 237, 213, 0.9)";
+    ctx.beginPath();
+    ctx.roundRect(l.x - l.size * 0.42, l.y - l.size * 0.55, l.size * 0.84, l.size * 1.1, 4);
+    ctx.fill();
+  }
+
+  // 3. NOA Birthday Balloons
+  for (const b of balloons) {
+    b.y += b.vy;
+    b.sway += 0.025;
+    b.x += Math.sin(b.sway) * 0.55;
+    if (b.y < -80) Object.assign(b, spawnBalloon(false));
+    ctx.save();
+    ctx.globalAlpha = 0.52;
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y + b.r * 1.15);
+    ctx.quadraticCurveTo(b.x + Math.sin(b.sway) * 8, b.y + b.r * 2.1, b.x - 4, b.y + b.r * 3.1);
+    ctx.stroke();
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, b.r * 0.85, b.r * 1.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.beginPath();
+    ctx.ellipse(b.x - b.r * 0.28, b.y - b.r * 0.35, b.r * 0.18, b.r * 0.3, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 4. Twin Waterfalls on edges + splash glow
+  for (const d of waterDrops) {
+    d.y += d.vy;
+    if (d.y > H + 20) Object.assign(d, spawnWaterDrop(d.isLeft, false));
+    const grad = ctx.createLinearGradient(d.x, d.y - d.len, d.x, d.y);
+    grad.addColorStop(0, "rgba(125, 211, 252, 0)");
+    grad.addColorStop(1, `rgba(186, 230, 253, ${d.alpha})`);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y - d.len);
+    ctx.lineTo(d.x, d.y);
+    ctx.stroke();
+  }
+
+  // 5. Dancing Fire Flames + Embers (bottom-left)
+  const fireGrad = ctx.createRadialGradient(W * 0.18, H, 12, W * 0.18, H, W * 0.4);
+  fireGrad.addColorStop(0, "rgba(255, 130, 25, 0.42)");
+  fireGrad.addColorStop(0.5, "rgba(239, 68, 68, 0.18)");
+  fireGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
+  ctx.fillStyle = fireGrad;
+  ctx.fillRect(0, H - 320, W * 0.58, 320);
+
+  // Layered flickering flame tongues
+  for (let i = 0; i < 9; i++) {
+    const fx = W * (0.04 + i * 0.042);
+    const fh = 55 + Math.sin(frame * 0.12 + i * 1.7) * 22 + (i % 2) * 18;
+    const fw = 22 + (i % 3) * 8;
+    const fg = ctx.createLinearGradient(fx, H, fx, H - fh);
+    fg.addColorStop(0, "rgba(254, 240, 138, 0.55)");
+    fg.addColorStop(0.45, "rgba(251, 146, 60, 0.42)");
+    fg.addColorStop(1, "rgba(239, 68, 68, 0)");
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(fx - fw, H);
+    ctx.quadraticCurveTo(fx - fw * 0.4, H - fh * 0.65, fx + Math.sin(frame * 0.15 + i) * 8, H - fh);
+    ctx.quadraticCurveTo(fx + fw * 0.4, H - fh * 0.65, fx + fw, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  for (const e of embers) {
+    e.x += e.vx + Math.sin(frame * 0.05 + e.y * 0.03) * 0.55;
+    e.y += e.vy;
+    e.life -= 0.011;
+    if (e.life <= 0 || e.y < H - 340) Object.assign(e, spawnEmber(false));
+    ctx.fillStyle = `hsla(${e.hue}, 100%, 62%, ${Math.max(0, e.life)})`;
+    ctx.shadowColor = `hsla(${e.hue}, 100%, 55%, 0.85)`;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.r * Math.max(0.3, e.life), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // 6. Sculpted Ice Spires + Crystals (bottom-right)
+  const iceGrad = ctx.createRadialGradient(W * 0.82, H, 12, W * 0.82, H, W * 0.4);
+  iceGrad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
+  iceGrad.addColorStop(0.5, "rgba(125, 211, 252, 0.15)");
+  iceGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+  ctx.fillStyle = iceGrad;
+  ctx.fillRect(W * 0.42, H - 320, W * 0.58, 320);
+
+  for (let i = 0; i < 8; i++) {
+    const ix = W * (0.64 + i * 0.046);
+    const ih = 45 + (i % 3) * 26 + Math.sin(frame * 0.04 + i) * 4;
+    const iw = 14 + (i % 2) * 8;
+    const ig = ctx.createLinearGradient(ix, H, ix, H - ih);
+    ig.addColorStop(0, "rgba(56, 189, 248, 0.45)");
+    ig.addColorStop(0.7, "rgba(186, 230, 253, 0.55)");
+    ig.addColorStop(1, "rgba(255, 255, 255, 0.7)");
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.moveTo(ix - iw, H);
+    ctx.lineTo(ix, H - ih);
+    ctx.lineTo(ix + iw, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  for (const c of iceParticles) {
+    c.x += c.vx;
+    c.y += c.vy;
+    c.rot += c.vrot;
+    if (c.y < H - 330) Object.assign(c, spawnIce(false));
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.strokeStyle = `rgba(186, 230, 253, ${c.alpha})`;
+    ctx.fillStyle = `rgba(224, 242, 254, ${c.alpha * 0.35})`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -c.size);
+    ctx.lineTo(c.size * 0.65, 0);
+    ctx.lineTo(0, c.size);
+    ctx.lineTo(-c.size * 0.65, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 7. Rising Steam Puffs
+  for (const st of steamPuffs) {
+    st.x += st.vx;
+    st.y += st.vy;
+    st.r += 0.14;
+    st.alpha -= 0.00055;
+    if (st.alpha <= 0 || st.y < H - 310) Object.assign(st, spawnSteam(false));
+    const sg = ctx.createRadialGradient(st.x, st.y, 2, st.x, st.y, st.r);
+    sg.addColorStop(0, `rgba(226, 242, 255, ${st.alpha})`);
+    sg.addColorStop(1, "rgba(226, 242, 255, 0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 8. Multi-Stage Fireworks
+  const launchInterval = megaFinale ? 12 : 30;
+  if (frame % launchInterval === 0 || (megaFinale && Math.random() < 0.07)) {
+    launchRocket();
+  }
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    r.x += r.vx;
+    r.y += r.vy;
+    r.vy += 0.08;
+    ctx.fillStyle = "#fff";
+    ctx.shadowColor = r.palette[0];
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (r.y <= r.targetY || r.vy >= -1.2) {
+      explode(r.x, r.y, r.palette, r.style);
+      rockets.splice(i, 1);
+    }
+  }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const rg = rings[i];
+    rg.r += 3.2;
+    rg.alpha -= 0.025;
+    if (rg.alpha <= 0 || rg.r > rg.maxR) { rings.splice(i, 1); continue; }
+    ctx.strokeStyle = rg.color;
+    ctx.globalAlpha = rg.alpha;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.984;
+    p.vy = p.vy * 0.984 + 0.055;
+    p.alpha -= p.decay;
+    if (p.alpha <= 0) {
+      if (p.crackle) {
+        for (let k = 0; k < 5; k++) {
+          const a = Math.random() * Math.PI * 2;
+          sparks.push({
+            x: p.x, y: p.y,
+            vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8,
+            alpha: 0.9, decay: 0.04, color: "#ffffff", r: 1.4, crackle: false
+          });
+        }
+      }
+      sparks.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 9;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+
+  // 9. Sparkling Snow
+  for (const f of snow) {
+    f.y += f.vy;
+    f.x += f.vx + Math.sin(frame * 0.015 + f.twinkle) * 0.35;
+    f.twinkle += 0.075;
+    if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+    if (f.x > W + 10) f.x = -10;
+    if (f.x < -10) f.x = W + 10;
+    const glint = f.sparkle ? (0.5 + 0.5 * Math.sin(f.twinkle)) : 0.7;
+    ctx.fillStyle = `rgba(255, 255, 255, ${(0.35 + glint * 0.65).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+    if (f.sparkle && glint > 0.85) {
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.9)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(f.x - 4.5, f.y); ctx.lineTo(f.x + 4.5, f.y);
+      ctx.moveTo(f.x, f.y - 4.5); ctx.lineTo(f.x, f.y + 4.5);
+      ctx.stroke();
+    }
+  }
+
+  requestAnimationFrame(tick);
+}
+
+// Grand opening volley!
+setTimeout(() => launchRocket(), 100);
+setTimeout(() => launchRocket(), 350);
+setTimeout(() => launchRocket(), 650);
+setTimeout(() => launchRocket(), 950);
+tick();
+</script>
+</body>
+</html>
